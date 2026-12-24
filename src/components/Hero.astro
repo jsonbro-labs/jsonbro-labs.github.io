@@ -1,0 +1,21 @@
+---
+import { LATER, ORG, PROJECTS } from "../site";
+import Repair from "./Repair.astro";
+import Title from "./Title.astro";
+const { vscode, tui, web } = PROJECTS;
+---
+
+<div class="hero" data-hero>
+  <Title>Open-source tools for <mark slot="end">JSON</mark></Title>
+  <p class="lead">Format it. Picture it. Compare it. In your editor, your terminal and, soon, your browser.</p>
+  <Repair />
+  <div class="actions">
+    <a class="button" href="/projects/">Get the tools</a>
+    <a class="button quiet" href={ORG}>See the code</a>
+  </div>
+  <ul class="places" aria-label="Where JSONBro runs">
+    {[vscode, tui].map(({ name, icon }) => <li><img src={icon.src} width="20" height="20" alt="" />{name}</li>)}
+    <li class="soon">Soon:</li>
+    {[web, ...LATER].map(({ name, icon }) => <li><img src={icon.src} width="20" height="20" alt="" />{name}</li>)}
+  </ul>
+</div>

@@ -3,10 +3,10 @@
 
     tmux new-session -d -s shot -x 84 -y 26 "jsonbro --no-history needs-repair.json"
     tmux send-keys -t shot r
-    tmux capture-pane -t shot -p -e | python3 scripts/terminal-to-html.py > screen.html
+    tmux capture-pane -t shot -p -e | python3 scripts/terminal-to-html.py
     tmux kill-session -t shot
 
-Paste the result into the <pre class="screen"> in index.html.
+Save the result as src/assets/terminal.html.
 """
 import html
 import re

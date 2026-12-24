@@ -1,0 +1,884 @@
+@font-face {
+  font-family: Archivo;
+  src: url("../assets/fonts/archivo.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/plex-mono-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/plex-mono-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* The site is on Ink in both color schemes: the JSON behind it is part of the brand. */
+:root {
+  /* From tokens/colors.css in the branding repository. */
+  --jsonbro-blue: #1667f2;
+  --jsonbro-ink: #0a192f;
+  --jsonbro-sky: #6ba5ff;
+  --jsonbro-white: #ffffff;
+  --jsonbro-mist: #f3f6fa;
+
+  /* Mixed from the brand. */
+  --text-quiet: #b9c8de;
+  --line: #24395a;
+  --raised: #0e2140;
+  --blue-deep: #0f55cf;
+  --warn: #f0c969;
+
+  /* The JSON behind the page. */
+  --field: #234372;
+  --field-calm: #14284a;
+  --lens-calm: #10244a;
+
+  --sans: Archivo, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --gutter: max(clamp(1.25rem, 5vw, 5rem), (100vw - 84rem) / 2);
+  --radius: 0.5rem;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+pre,
+figure {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+body {
+  background: var(--jsonbro-ink);
+  color: var(--jsonbro-white);
+  font: 400 1.125rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a {
+  color: var(--jsonbro-sky);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--jsonbro-white);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--gutter);
+  z-index: 3;
+  padding: 0.75rem 1rem;
+  background: var(--jsonbro-white);
+  color: var(--jsonbro-ink);
+  translate: 0 -110%;
+}
+
+.skip:focus {
+  translate: 0 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3rem;
+  padding: 0.5rem 1.375rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--jsonbro-blue);
+  color: var(--jsonbro-white);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--blue-deep);
+}
+
+.button.quiet {
+  border-color: #4a6897;
+  background: var(--jsonbro-ink);
+}
+
+.button.quiet:hover {
+  border-color: var(--jsonbro-white);
+}
+
+.button.light {
+  background: var(--jsonbro-white);
+  color: var(--jsonbro-blue);
+}
+
+.button.light:hover {
+  background: var(--jsonbro-mist);
+  color: var(--blue-deep);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.actions a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-weight: 500;
+}
+
+/* The JSON behind the page */
+
+.field {
+  --look-x: 0;
+  --look-y: 0;
+
+  position: fixed;
+  inset: 0 0 auto;
+  /* The large height, so nothing jumps when a phone hides its address bar. */
+  block-size: 100vh;
+  block-size: 100lvh;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wall {
+  /* Starts off the edge, so there is still text there when the mark moves. */
+  position: absolute;
+  inset-block-start: -0.5em;
+  left: -4ch;
+  color: var(--field);
+  font: 400 max(0.9375rem, 0.9vw) / 1.5 var(--mono);
+  pointer-events: none;
+  transition: color 0.6s;
+}
+
+.wall::before {
+  content: attr(data-text);
+}
+
+.lens,
+.lens-inner {
+  position: absolute;
+  inset: 0;
+}
+
+/* The mark is a window. It moves one way and the text in it the other, by the same amount and
+   with the same timing, so the text stays still and lines up with the field behind it. */
+.lens {
+  --mark: min(43vw, 41rem, 92vh);
+  --x: calc(var(--look-x) * 3.5vw);
+  --y: calc(var(--look-y) * 7vh);
+
+  background: var(--jsonbro-blue);
+  -webkit-mask: url("/mark-white.svg") no-repeat calc(100% - var(--gutter)) 50% / var(--mark) auto;
+  mask: url("/mark-white.svg") no-repeat calc(100% - var(--gutter)) 50% / var(--mark) auto;
+  translate: var(--x) var(--y);
+}
+
+.lens-inner {
+  translate: calc(var(--x) * -1) calc(var(--y) * -1);
+}
+
+.lens .kept {
+  color: #a9c8ff;
+}
+
+.lens .repairs {
+  color: var(--jsonbro-white);
+  font-weight: 600;
+}
+
+/* Away from the hero there is text to read, so the wall steps back. */
+[data-calm] .field .wall {
+  color: var(--field-calm);
+}
+
+[data-calm] .lens {
+  background-color: var(--lens-calm);
+}
+
+[data-calm] .lens .kept {
+  color: #1c3a6c;
+}
+
+[data-calm] .lens .repairs {
+  color: #2f5da6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lens,
+  .lens-inner {
+    transition:
+      translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      background-color 0.6s;
+    animation: shades-on 1.5s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+  }
+
+  .lens-inner {
+    animation-name: shades-on-inner;
+  }
+
+  .title mark::before {
+    animation: highlight 0.5s 1s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .lens,
+  .lens-inner {
+    translate: none;
+  }
+}
+
+@keyframes shades-on {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+@keyframes shades-on-inner {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes highlight {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Header */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1.5rem var(--gutter);
+}
+
+.masthead img {
+  inline-size: clamp(11rem, 16vw, 14rem);
+}
+
+.masthead nav {
+  display: flex;
+  gap: clamp(1rem, 3vw, 1.75rem);
+}
+
+.masthead a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--jsonbro-white);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.masthead nav a:hover,
+.masthead nav [aria-current] {
+  text-decoration: underline;
+}
+
+/* Titles */
+
+.title {
+  font-size: clamp(2.875rem, 6.3vw, 6.5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.title .quote {
+  color: var(--jsonbro-sky);
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: -0.08em;
+}
+
+.title-end {
+  white-space: nowrap;
+}
+
+/* Like a search result in the app. The bar is a layer of its own, so it can sweep in. */
+.title mark {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding-inline: 0.1em;
+  background: none;
+  color: inherit;
+}
+
+.title mark::before {
+  content: "";
+  position: absolute;
+  inset: 0.06em 0 0;
+  z-index: -1;
+  border-radius: 0.08em;
+  background: var(--jsonbro-blue);
+  transform-origin: left;
+}
+
+.lead {
+  color: var(--jsonbro-white);
+  font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+  line-height: 1.4;
+}
+
+.heading {
+  max-inline-size: 14em;
+  font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.heading em {
+  color: var(--jsonbro-sky);
+  font-style: normal;
+}
+
+.intro {
+  max-inline-size: 34em;
+  margin-block-start: 1.25rem;
+  color: var(--text-quiet);
+}
+
+/* Hero */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  /* The header above it is 5.75rem high. */
+  min-block-size: calc(min(100vh, 70rem) - 5.75rem);
+  min-block-size: calc(min(100svh, 70rem) - 5.75rem);
+  padding: 1rem var(--gutter) 4rem;
+}
+
+.hero .title {
+  max-inline-size: 7.8em;
+}
+
+.hero .lead {
+  max-inline-size: min(25em, 43vw);
+  margin-block-start: 1.5rem;
+}
+
+.hero .actions {
+  gap: 0.75rem;
+  margin-block-start: 1.75rem;
+}
+
+.repair {
+  margin-block-start: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.repair pre {
+  padding: 0.75rem 1.125rem;
+  font: 400 clamp(0.8125rem, 1.15vw, 1.0625rem) / 1.6 var(--mono);
+}
+
+.repair b {
+  font-weight: 600;
+}
+
+.repair-before {
+  color: #8fa3c2;
+}
+
+.repair-before b {
+  color: var(--warn);
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 0.3em;
+}
+
+.repair-after {
+  border-block-start: 1px solid var(--line);
+}
+
+.repair-after b {
+  padding-block: 0.1em;
+  border-radius: 0.2em;
+  background: var(--jsonbro-blue);
+}
+
+.repair figcaption {
+  padding: 0 1.125rem 0.75rem;
+  color: var(--text-quiet);
+  font-size: 1rem;
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.hero .places {
+  max-inline-size: 43vw;
+  margin-block-start: 1.75rem;
+}
+
+.places li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.places img {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.places .soon {
+  font-weight: 400;
+}
+
+@media (max-width: 56rem) {
+  .hero {
+    --mark: min(74vw, 22rem);
+
+    justify-content: flex-start;
+    /* The mark is 104 high for 123.56 wide. */
+    padding-block: calc(var(--mark) * 0.842 + 2.5rem) 4rem;
+  }
+
+  .hero .lead,
+  .hero .places {
+    max-inline-size: 30em;
+  }
+
+  .lens {
+    --mark: min(74vw, 22rem);
+    -webkit-mask-position: 50% 6.25rem;
+    mask-position: 50% 6.25rem;
+  }
+}
+
+/* The projects, as one JSON document */
+
+.projects {
+  padding: clamp(4.5rem, 9vw, 8rem) var(--gutter);
+}
+
+.document,
+.list {
+  --step: clamp(0.875rem, 3.2vw, 3rem);
+  --key: clamp(1.625rem, 3.6vw, 3rem);
+}
+
+.document {
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+}
+
+.brace,
+.close,
+.entry h3 {
+  font: 600 var(--key) / 1.2 var(--mono);
+  letter-spacing: -0.03em;
+}
+
+.brace,
+.close,
+.entry h3 span {
+  color: var(--jsonbro-sky);
+}
+
+.entries {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  margin-inline-start: 0.28em;
+  padding-block: clamp(1rem, 2vw, 1.75rem);
+  padding-inline-start: var(--step);
+  border-inline-start: 1px solid #35517d;
+}
+
+.entries > * {
+  min-inline-size: 0;
+}
+
+.entry .close {
+  margin-block-start: 0.75rem;
+}
+
+.later p {
+  margin-block-start: 1rem;
+  color: var(--text-quiet);
+}
+
+.later h3 span {
+  color: #8fa3c2;
+}
+
+/* A solid surface, for reading over the JSON */
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--raised);
+}
+
+.entry .panel {
+  margin-block-start: 1rem;
+}
+
+.panel-text {
+  align-self: center;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.panel p {
+  max-inline-size: 36em;
+  color: var(--text-quiet);
+}
+
+.panel .actions {
+  margin-block-start: 1.5rem;
+}
+
+.icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.panel-show {
+  container-type: inline-size;
+  border-block-start: 1px solid var(--line);
+  background: #081428;
+}
+
+.panel-show img {
+  inline-size: 100%;
+}
+
+@media (min-width: 64rem) {
+  .panel.filled:not(.wide) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .panel:not(.wide) > .panel-show {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .wide .panel-text {
+  align-self: center;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .wide .icon {
+    margin: 0;
+  }
+
+  .wide .actions {
+    margin: 0;
+  }
+}
+
+.terminal {
+  color: #dce6f5;
+}
+
+/* The terminal is 84 columns wide and a character is 0.6em, so it always fits its panel. */
+.screen {
+  padding: 2.5cqi;
+  font: 400 calc(95cqi / 84 / 0.6) / 1.3 var(--mono);
+}
+
+.screen i {
+  display: inline-block;
+  inline-size: 1ch;
+  overflow: visible;
+  font-style: normal;
+  line-height: 1;
+}
+
+.screen .bold { font-weight: 600; }
+.screen .dim { color: #8296b4; }
+.screen .fg2 { color: #7fd6a2; }
+.screen .fg3 { color: #f0c969; }
+.screen .fg4 { color: var(--jsonbro-sky); }
+.screen .fg5 { color: #d7a6f2; }
+.screen .fg6 { color: #7fd3e6; }
+.screen .fg15 { color: var(--jsonbro-white); }
+.screen .bg4 { background: var(--jsonbro-blue); }
+.screen .reverse { background: #dce6f5; color: var(--jsonbro-ink); }
+
+.code {
+  padding: clamp(1.25rem, 4cqi, 2.5rem);
+  overflow-x: auto;
+  font: 400 clamp(0.875rem, 2.5cqi, 1rem) / 1.65 var(--mono);
+}
+
+.code code {
+  font: inherit;
+}
+
+.code .s { color: #7fd6a2; }
+.code .k { color: var(--jsonbro-sky); }
+.code .c { color: #8296b4; }
+
+/* The projects page */
+
+.page-top {
+  padding: clamp(2rem, 5vw, 4.5rem) var(--gutter) 0;
+}
+
+.page-top .lead {
+  margin-block-start: 1.25rem;
+}
+
+.list {
+  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(4.5rem, 9vw, 8rem);
+}
+
+.list .entries {
+  gap: 1.5rem;
+}
+
+.list h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.list .panel {
+  scroll-margin-block-start: 1.5rem;
+}
+
+.list .panel-text p {
+  margin-block-start: 0.75rem;
+}
+
+.panel .status {
+  color: var(--jsonbro-sky);
+  font-weight: 500;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-content: center;
+  justify-items: start;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-block-start: 1px solid var(--line);
+  background: #0b1b35;
+}
+
+.command {
+  inline-size: 100%;
+}
+
+.command p {
+  margin-block-end: 0.5rem;
+}
+
+.command-line {
+  display: flex;
+  border: 1px solid #35517d;
+  border-radius: var(--radius);
+  background: var(--jsonbro-ink);
+}
+
+.command code {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font: 400 1rem/1.5 var(--mono);
+  white-space: nowrap;
+}
+
+.command button {
+  flex: none;
+  /* Wide enough for "Copied", so nothing moves. */
+  inline-size: 5.25rem;
+  min-block-size: 2.75rem;
+  border: 0;
+  border-inline-start: 1px solid #35517d;
+  border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0;
+  background: transparent;
+  color: var(--jsonbro-sky);
+  font: 600 1rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.command button:hover {
+  background: var(--jsonbro-blue);
+  color: var(--jsonbro-white);
+}
+
+.soon-list .places {
+  align-content: center;
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 64rem) {
+  .install,
+  .soon-list {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .ways {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .soon-list .places {
+    padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
+  }
+}
+
+/* Footer */
+
+.footer {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(3rem, 6vw, 5.5rem) var(--gutter) 2rem;
+  background: var(--jsonbro-blue);
+}
+
+/* The same JSON as behind the page. Down here all of it is repaired. */
+.footer .wall {
+  z-index: -1;
+  color: #2f78f4;
+}
+
+.footer h2 {
+  text-wrap: balance;
+  font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.footer-ask p {
+  margin-block-start: 1rem;
+}
+
+.footer .button {
+  margin-block-start: 1.5rem;
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+  gap: 2rem 1rem;
+}
+
+.footer h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--jsonbro-white);
+  text-decoration: none;
+}
+
+.footer li a:hover {
+  text-decoration: underline;
+}
+
+.footer-name {
+  inline-size: 100%;
+}
+
+@media (min-width: 56rem) {
+  .footer {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-links {
+    justify-self: end;
+    grid-template-columns: repeat(3, auto);
+    gap: 4rem;
+  }
+
+  .footer-name,
+  .footer-end {
+    grid-column: 1 / -1;
+  }
+}

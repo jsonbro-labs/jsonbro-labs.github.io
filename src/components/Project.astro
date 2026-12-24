@@ -1,0 +1,28 @@
+---
+// One entry of the JSON document on the home page.
+import { PROJECTS, type ProjectKey } from "../site";
+interface Props {
+  id: ProjectKey;
+  /** Puts what it shows under the text, over the whole width. */
+  wide?: boolean;
+}
+const { id, wide } = Astro.props;
+const { name, icon, repo } = PROJECTS[id];
+const filled = Astro.slots.has("show");
+---
+
+<section class="entry">
+  <h3 aria-label={name}>"{id}"<span>{filled ? ": {" : ": {},"}</span></h3>
+  <div class:list={["panel", { wide, filled }]}>
+    <div class="panel-text">
+      <img class="icon" src={icon.src} width="40" height="40" alt="" />
+      <slot />
+      <div class="actions">
+        {filled && <a class="button" href={`/projects/#${id}`} aria-label={`Get it: ${name}`}>Get it</a>}
+        <a href={repo}>{name} repository</a>
+      </div>
+    </div>
+    {filled && <div class="panel-show"><slot name="show" /></div>}
+  </div>
+  {filled && <div class="close" aria-hidden="true">{"},"}</div>}
+</section>

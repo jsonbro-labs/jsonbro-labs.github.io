@@ -1,0 +1,38 @@
+---
+import wordmark from "../assets/logos/wordmark.svg";
+import { REPAIRED } from "../lib/field";
+import { BRAND, ISSUES, MARKETPLACE, ORG, PROJECTS } from "../site";
+---
+
+<footer class="footer">
+  <pre class="wall" aria-hidden="true" data-text={REPAIRED}></pre>
+  <div class="footer-ask">
+    <h2>Found JSON it can’t fix?</h2>
+    <p>Send us a sample, without any private data.</p>
+    <a class="button light" href={ISSUES}>Open an issue</a>
+  </div>
+  <nav class="footer-links" aria-label="Footer">
+    <div>
+      <h3>Get it</h3>
+      <ul>
+        {Object.entries(PROJECTS).filter(([id]) => id !== "web").map(([id, { name }]) => <li><a href={`/projects/#${id}`}>{name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h3>Code</h3>
+      <ul>
+        {Object.values(PROJECTS).map(({ name, repo }) => <li><a href={repo} aria-label={`${name} repository`}>{name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h3>Labs</h3>
+      <ul>
+        <li><a href={ORG}>GitHub</a></li>
+        <li><a href={MARKETPLACE}>Marketplace</a></li>
+        <li><a href={BRAND}>Brand kit</a></li>
+      </ul>
+    </div>
+  </nav>
+  <img class="footer-name" src={wordmark.src} width="376" height="95" alt="jsonbro" loading="lazy" />
+  <p class="footer-end">Open source, under the MIT license.</p>
+</footer>

@@ -1,0 +1,62 @@
+---
+import Command from "../components/Command.astro";
+import Install from "../components/Install.astro";
+import Title from "../components/Title.astro";
+import Base from "../layouts/Base.astro";
+import { ISSUES, LATER, MARKETPLACE, PROJECTS } from "../site";
+const { web } = PROJECTS;
+---
+
+<Base
+  title="Get the tools: JSONBro Labs"
+  description="Install JSONBro in VS Code or the terminal, or build on its engine in Rust."
+  calm
+>
+  <div class="page-top">
+    <Title>Get the <mark slot="end">tools</mark></Title>
+    <p class="lead">Pick where you work. They’re all free and open source.</p>
+  </div>
+
+  <div class="list">
+    <div class="brace" aria-hidden="true">[</div>
+    <div class="entries">
+      <Install id="vscode" status="Ready to use">
+        <p>Format, picture and compare JSON inside your editor. Needs VS Code 1.81 or newer.</p>
+        <Fragment slot="ways">
+          <a class="button" href={MARKETPLACE}>Open the Marketplace</a>
+          <Command label="In VS Code, press Ctrl+P (⌘P on a Mac) and paste" code="ext install LucianDCrainic.jsonbro" />
+          <Command label="Or from a shell" code="code --install-extension LucianDCrainic.jsonbro" />
+          <p>No Marketplace on this machine? <a href="https://github.com/jsonbro-labs/JSONBro/releases/latest/download/jsonbro-latest.vsix">Download the latest VSIX</a>.</p>
+        </Fragment>
+      </Install>
+
+      <Install id="tui" status="In development">
+        <p>The same views in your terminal. There are no ready-made downloads yet, so Cargo builds it for you. Needs Rust 1.93 or newer.</p>
+        <Fragment slot="ways">
+          <Command label="Install it" code="cargo install --locked --git https://github.com/jsonbro-labs/tui" />
+          <Command label="Open a file" code="jsonbro response.json" />
+          <Command label="Compare two" code="jsonbro before.json after.json" />
+        </Fragment>
+      </Install>
+
+      <Install id="core" status="In development">
+        <p>The engine, as a Rust library, for building your own. It has no stable release yet, so expect changes. Needs Rust 1.93 or newer.</p>
+        <Fragment slot="ways">
+          <Command label="Add it to your crate" code="cargo add --git https://github.com/jsonbro-labs/core jsonbro-core" />
+        </Fragment>
+      </Install>
+
+      <section class="panel soon-list">
+        <div class="panel-text">
+          <h2>Not yet</h2>
+          <p>Nothing to install for these. If you’re waiting for one, or for something that isn’t here, <a href={ISSUES}>tell us which</a>.</p>
+        </div>
+        <ul class="places">
+          {[web, ...LATER].map(({ name, icon }) => <li><img src={icon.src} width="20" height="20" alt="" />{name}</li>)}
+        </ul>
+      </section>
+    </div>
+    <div class="brace" aria-hidden="true">]</div>
+  </div>
+  <div class="visually-hidden" role="status" data-copy-status></div>
+</Base>

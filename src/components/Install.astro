@@ -1,0 +1,21 @@
+---
+// One entry of the list on the projects page.
+import { PROJECTS, type ProjectKey } from "../site";
+interface Props {
+  id: ProjectKey;
+  status: string;
+}
+const { id, status } = Astro.props;
+const { name, icon, repo } = PROJECTS[id];
+---
+
+<section class="panel install" id={id}>
+  <div class="panel-text">
+    <img class="icon" src={icon.src} width="40" height="40" alt="" />
+    <h2>{name}</h2>
+    <p class="status">{status}</p>
+    <slot />
+    <div class="actions"><a href={repo}>{name} repository</a></div>
+  </div>
+  <div class="ways"><slot name="ways" /></div>
+</section>

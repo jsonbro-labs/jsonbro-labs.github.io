@@ -1,31 +1,33 @@
 # jsonbro-labs.github.io
 
 The website of [JSONBro Labs](https://github.com/jsonbro-labs), at <https://jsonbro-labs.github.io>.
-
-Plain HTML, CSS and one small script. There is nothing to build: GitHub Pages serves the
-`main` branch as it is.
+Built with [Astro](https://astro.build).
 
 ```sh
-python3 -m http.server 4173
+pnpm install
+pnpm dev      # http://localhost:4321
+pnpm build    # checks the types, then builds into dist/
 ```
 
-Then open <http://localhost:4173>. Opening `index.html` as a file doesn't work, because
-browsers don't load a script module or a mask from one.
+Work on `develop`. Merging into `main` publishes the site.
 
 | File | Holds |
 |---|---|
-| `index.html` | The page |
-| `assets/css/site.css` | All styles, with the brand's colors at the top |
-| `assets/js/field.js` | The JSON behind the hero, and the mark that repairs it |
-| `scripts/terminal-to-html.py` | Turns a capture of the terminal app into the HTML on the page |
+| `src/site.ts` | The projects: names, icons and addresses |
+| `src/pages/index.astro` | The home page |
+| `src/pages/projects.astro` | How to install each project |
+| `src/lib/field.ts` | The JSON behind the pages, and how it is repaired |
+| `src/components/Field.astro` | The mark that repairs what it passes over |
+| `src/styles/global.css` | All styles, with the brand's colors at the top |
 
 ## Changing something
 
-- **Logos and icons** in `assets/img` are copies from the
-  [`branding`](https://github.com/jsonbro-labs/branding) repository. Change them there.
+- **Logos and icons** are copies from the [`branding`](https://github.com/jsonbro-labs/branding)
+  repository. Change them there.
 - **Fonts** are Archivo and IBM Plex Mono, cut down to Latin with `pyftsubset`. Both are under
   the SIL Open Font License. A character outside Latin needs a new subset.
-- **The JSON in the hero** is in `RECORDS`. Each repair has to be as long as what it repairs,
-  so the two layers line up. The comment at the top of the file says how.
-- **A project's own page** goes in a folder of its own, such as `tui/index.html`, which is then
-  served at `/tui/`.
+- **The JSON behind the pages** is in `RECORDS`. Each repair has to be as long as what it
+  repairs, so the layers line up. The build fails if one isn't, or if the result isn't JSON.
+- **The terminal** on the home page is a real capture. `scripts/terminal-to-html.py` says how to
+  make a new one.
+- **A project's own page** is a file in `src/pages`, such as `tui.astro`, served at `/tui/`.

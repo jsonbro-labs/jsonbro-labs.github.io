@@ -1,0 +1,47 @@
+---
+import "../styles/global.css";
+import archivo from "../assets/fonts/archivo.woff2?url";
+import plexMono from "../assets/fonts/plex-mono-regular.woff2?url";
+import Field from "../components/Field.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+interface Props {
+  title: string;
+  description: string;
+  /** Keeps the background quiet from the start, for pages without a hero. */
+  calm?: boolean;
+}
+const { title, description, calm } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-calm={calm}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL("/social-card.png", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0A192F" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={plexMono} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to the content</a>
+    <Field />
+    <Header />
+    <main id="content"><slot /></main>
+    <Footer />
+  </body>
+</html>

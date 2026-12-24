@@ -1,0 +1,13 @@
+---
+import logo from "../assets/logos/jsonbro-labs.svg";
+import { ORG } from "../site";
+const here = Astro.url.pathname;
+---
+
+<header class="masthead">
+  <a href="/" aria-current={here === "/" ? "page" : undefined}><img src={logo.src} width="836" height="116" alt="JSONBro Labs" /></a>
+  <nav aria-label="Main">
+    <a href="/projects/" aria-current={here === "/projects/" ? "page" : undefined}>Projects</a>
+    <a href={ORG}>GitHub</a>
+  </nav>
+</header>

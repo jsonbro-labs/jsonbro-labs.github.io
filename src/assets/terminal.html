@@ -1,0 +1,26 @@
+<span class="bold fg15 bg4"> jsonbro </span> <span class="bold reverse"> 1 Format </span><span class="dim"> 2 Visual  3 Diff </span>                                       <span class="dim">? help
+╭</span><span class="bold dim"> needs-repair.json </span><span class="dim">55 lines ────────────────────────────────────────</span><span class="dim fg3"> 69 repairs </span><span class="dim">r ╮
+│</span> <span class="bold"> 1 <i>▾</i> </span><span class="dim">{</span>                                                                           <span class="dim">│
+│</span> <span class="dim"> 2 <i>▾</i> </span>  <span class="fg6">"order"</span><span class="dim">:</span> <span class="dim">{</span>                                                                <span class="dim">│
+│</span> <span class="dim"> 3   </span>    <span class="fg6">"id"</span><span class="dim">:</span> <span class="fg2">"ord_8Fh2KpQ"</span><span class="dim">,</span>                                                    <span class="dim">│
+│</span> <span class="dim"> 4   </span>    <span class="fg6">"status"</span><span class="dim">:</span> <span class="fg2">"confirmed"</span><span class="dim">,</span>                                                  <span class="dim">│
+│</span> <span class="dim"> 5   </span>    <span class="fg6">"currency"</span><span class="dim">:</span> <span class="fg2">"EUR"</span><span class="dim">,</span>                                                      <span class="dim">│
+│</span> <span class="dim"> 6 <i>▾</i> </span>    <span class="fg6">"customer"</span><span class="dim">:</span> <span class="dim">{</span>                                                           <span class="dim">│
+│</span> <span class="dim"> 7   </span>      <span class="fg6">"name"</span><span class="dim">:</span> <span class="fg2">"Elena Rossi"</span><span class="dim">,</span>                                                <span class="dim">│
+│</span> <span class="dim"> 8   </span>      <span class="fg6">"email"</span><span class="dim">:</span> <span class="fg2">"elena@example.com"</span><span class="dim">,</span>                                         <span class="dim">│
+│</span> <span class="dim"> 9   </span>      <span class="fg6">"loyaltyTier"</span><span class="dim">:</span> <span class="fg2">"gold"</span><span class="dim">,</span>                                                <span class="dim">│
+│</span> <span class="dim">10   </span>      <span class="fg6">"verified"</span><span class="dim">:</span> <span class="fg5">true</span><span class="dim">,</span>                                                     <span class="dim">│
+│</span> <span class="dim">11   </span>      <span class="fg6">"deletedAt"</span><span class="dim">:</span> <span class="fg5">null</span>                                                     <span class="dim">│
+╰──────────────────────────────────────────────────────────────────────────────────╯
+</span><span class="fg4">╭</span><span class="bold fg4"> Repairs </span><span class="fg4">─────────────────────────────────────────────────────────────────────────╮
+│</span><span class="bold fg15 bg4"> <i>▲</i>      1:1  Object opened on line 1 was never closed; closed it at the end.      </span><span class="fg4">│
+│ • </span><span class="dim">     1:2  </span>Single-quoted string rewritten with double quotes.                   <span class="fg4">│
+│</span><span class="fg3"> <i>▲</i> </span><span class="dim">    1:10  </span>Object opened on line 1 was never closed; closed it at the end.      <span class="fg4">│
+│ • </span><span class="dim">    1:11  </span>Property name "id" was not quoted; quoted it.                        <span class="fg4">│
+│ • </span><span class="dim">    1:14  </span>Single-quoted string rewritten with double quotes.                   <span class="fg4">│
+│ • </span><span class="dim">    1:28  </span>Property name "status" was not quoted; quoted it.                    <span class="fg4">│
+│ • </span><span class="dim">    1:35  </span>Single-quoted string rewritten with double quotes.                   <span class="fg4">│
+│ • </span><span class="dim">    1:47  </span>Property name "currency" was not quoted; quoted it.                  <span class="fg4">│
+╰──────────────────────────────────────────────────────────────────────────────────╯
+</span> <span class="bold">$</span>                                                             <span class="dim">repair 1/69 · line 1
+</span><span class="fg4"> ↑↓ </span><span class="dim">move  </span><span class="fg4"> s </span><span class="dim">source  </span><span class="fg4"> <i>⏎</i> </span><span class="dim">go there  </span><span class="fg4"> Esc </span><span class="dim">close  </span>
