@@ -32,7 +32,7 @@ export const PROJECTS = {
   tui: {
     name: "Terminal",
     icon: terminal,
-    status: "First version, no download yet",
+    status: "Released",
     about: "The same three views, from the keyboard or the mouse. Give it a file, two files to compare, or pipe something in.",
     facts: { version: "0.1.0", "12 MB file": "0.2 seconds", engine: "core, in Rust", license: "MIT", price: 0 },
   },

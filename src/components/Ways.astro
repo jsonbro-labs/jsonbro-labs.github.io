@@ -7,7 +7,8 @@ interface Props {
 }
 const { id } = Astro.props;
 const gui = PROJECTS.gui.facts.version;
-const files = `${repo("gui")}/releases/download/v${gui}`;
+const tui = PROJECTS.tui.facts.version;
+const file = (id: "gui" | "tui", name: string) => `${repo(id)}/releases/download/v${PROJECTS[id].facts.version}/${name}`;
 ---
 
 <div class="ways">
@@ -21,13 +22,14 @@ const files = `${repo("gui")}/releases/download/v${gui}`;
     <a class="button" href={IN_BROWSER}>Open it in your browser</a>
     <p>There’s nothing to install, and your documents stay on your computer.</p>
     <Command label="Or install the app on macOS or Linux" code="curl -fsSL https://raw.githubusercontent.com/jsonbro-labs/gui/main/install.sh | sh" />
-    <p>You can also download {gui} for <a href={`${files}/jsonbro-gui-${gui}-macos-universal.dmg`}>macOS</a>, <a href={`${files}/jsonbro-gui-${gui}-windows-x86_64-setup.exe`}>Windows</a> or <a href={`${repo("gui")}/releases/tag/v${gui}`}>Linux</a>. macOS and Windows stop a downloaded app the first time, because Apple and Microsoft don’t know its developer. On a Mac, allow it in System Settings, under Privacy &amp; Security. On Windows, choose More info, then Run anyway.</p>
+    <p>You can also download {gui} for <a href={file("gui", `jsonbro-gui-${gui}-macos-universal.dmg`)}>macOS</a>, <a href={file("gui", `jsonbro-gui-${gui}-windows-x86_64-setup.exe`)}>Windows</a> or <a href={`${repo("gui")}/releases/tag/v${gui}`}>Linux</a>. macOS and Windows stop a downloaded app the first time, because Apple and Microsoft don’t know its developer. On a Mac, allow it in System Settings, under Privacy &amp; Security. On Windows, choose More info, then Run anyway.</p>
     <Command label="Or run it in Docker, at http://localhost:7878" code="docker run -d --name jsonbro --restart unless-stopped -p 127.0.0.1:7878:7878 -v jsonbro:/data ghcr.io/jsonbro-labs/jsonbro" />
   )}
   {id === "tui" && (
-    <p>There’s no ready-made download yet, so Cargo builds it for you. You need <a href="https://rustup.rs">Rust</a> 1.93 or newer.</p>
-    <Command label="Install it" code="cargo install --locked --git https://github.com/jsonbro-labs/tui" />
-    <Command label="Open something" code="jsonbro response.json" />
+    <Command label="Install it on macOS or Linux" code="curl -fsSL https://raw.githubusercontent.com/jsonbro-labs/tui/main/install.sh | sh" />
+    <p>You can also download {tui} for <a href={file("tui", `jsonbro-${tui}-macos-universal.tar.gz`)}>macOS</a> or <a href={`${repo("tui")}/releases/tag/v${tui}`}>Linux</a>. macOS stops a copy you downloaded in a browser, and <code>xattr -d com.apple.quarantine jsonbro</code> allows it.</p>
+    <Command label="On Windows, build it with Rust 1.93 or newer" code="cargo install --locked --git https://github.com/jsonbro-labs/tui" />
+    <Command label="Then open something" code="jsonbro response.json" />
   )}
   {id === "core" && (
     <Command label="Add it to your crate" code="cargo add --git https://github.com/jsonbro-labs/core --tag v0.1.0 jsonbro-core" />
