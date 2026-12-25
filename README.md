@@ -20,19 +20,15 @@ Work on `develop`. Merging into `main` publishes the site.
 | `src/pages/core.astro` | The page of the engine |
 | `src/pages/projects.astro` | How to install each project |
 | `src/components/Ways.astro` | The commands to install them |
-| `src/components/Playground.astro` | The engine, to try out in the browser |
 | `src/components/Field.astro`, `src/lib/field.ts` | The JSON behind the pages, and the mark that repairs it |
 | `src/styles/global.css` | All styles, with the brand's colors at the top |
-| `engine/` | The [core](https://github.com/jsonbro-labs/core) as WebAssembly |
 
 ## When something is released
 
 - **A version or a status** changes in `src/site.ts`. If there is now something to download, also
   change `src/components/Ways.astro`.
-- **The core:** change the tag in `engine/Cargo.toml` and in `Ways.astro`, then run
-  `cargo update --manifest-path engine/Cargo.toml` and `pnpm build:engine`. That needs Rust with
-  the `wasm32-unknown-unknown` target. The result is committed, so building the site doesn't.
-  Then run the samples in `src/pages/core.astro` again.
+- **The core:** also change the tag in `Ways.astro`, and run the samples in `src/pages/core.astro`
+  against the new version.
 - **The pictures** are the windows of the ones in the READMEs, 2028 by 1268. From a new one:
 
   ```sh

@@ -4,7 +4,6 @@ import { Code } from "astro:components";
 import Others from "../components/Others.astro";
 import PageTop from "../components/PageTop.astro";
 import Part from "../components/Part.astro";
-import Playground from "../components/Playground.astro";
 import Ways from "../components/Ways.astro";
 import Base from "../layouts/Base.astro";
 
@@ -82,13 +81,6 @@ println!("{}", minify(&merged.to_document()?, 1_000)?.to_utf8()?);`,
     lead="An ordinary parser stops at the first wrong quote. That’s right for a server, and no help to a person with a broken file. This one repairs it and tells you how."
   />
 
-  <Part
-    title={["You’re already", "running it."]}
-    text="No files, no network, no threads and no unsafe code, so it goes anywhere. Here it is in your browser, as WebAssembly."
-  >
-    <Playground />
-  </Part>
-
   {SAMPLES.map(({ title, text, code, says }) => (
     <Part {title} {text}>
       <div class="sample">
@@ -98,6 +90,6 @@ println!("{}", minify(&merged.to_document()?, 1_000)?.to_utf8()?);`,
     </Part>
   ))}
 
-  <Part id="get" title={["Build on", "it."]}><Ways id="core" /></Part>
+  <Part id="get" title={["Build on", "it."]} text="No files, no network, no threads and no unsafe code. The same code builds natively and for WebAssembly."><Ways id="core" /></Part>
   <Others id="core" />
 </Base>

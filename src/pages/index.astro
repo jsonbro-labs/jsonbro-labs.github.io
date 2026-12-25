@@ -1,7 +1,6 @@
 ---
 import Hero from "../components/Hero.astro";
 import Part from "../components/Part.astro";
-import Playground from "../components/Playground.astro";
 import Project from "../components/Project.astro";
 import Viewer from "../components/Viewer.astro";
 import Base from "../layouts/Base.astro";
@@ -23,14 +22,6 @@ const shots = Object.fromEntries(
   description="Open-source tools to format, picture, search and compare JSON, in VS Code, on your desktop and in the terminal. They repair what’s broken."
 >
   <Hero />
-
-  <Part
-    id="try"
-    title={["Broken JSON in,", "clean JSON out."]}
-    text="This is the real engine, the same Rust that’s in every JSONBro tool. It runs in your browser, so what you type stays there."
-  >
-    <Playground />
-  </Part>
 
   <Part
     title={["Same order,", "three apps."]}

@@ -52,6 +52,13 @@
   --sans: Archivo, system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
+  /* The mark. Its middle is the middle of the hero, whatever the shape of the window: the hero
+     is as high as the window, but stops at --hero. It is 104 high for 123.56 wide. */
+  --hero: min(100svh, 66rem);
+  --mark: min(40vw, 37rem, 92vh);
+  --mark-block: calc(var(--mark) * 0.842);
+  --mark-start: calc(var(--hero) / 2 + 1.375rem - var(--mark-block) / 2);
+
   --gutter: max(clamp(1.25rem, 5vw, 5rem), (100vw - 84rem) / 2);
   --radius: 0.5rem;
   --space: clamp(4.5rem, 9vw, 8rem);
@@ -223,6 +230,22 @@ a:hover {
   content: attr(data-text);
 }
 
+/* The hero's text stands in a clearing. It is behind the mark, and goes when the wall steps back. */
+.clearing {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    36vw 31rem at calc(var(--gutter) + 18vw) calc(var(--hero) / 2 + 3rem),
+    rgb(10 25 47 / 0.94) 50%,
+    transparent
+  );
+  transition: opacity 0.6s;
+}
+
+[data-calm] .clearing {
+  opacity: 0;
+}
+
 .lens,
 .lens-inner {
   position: absolute;
@@ -232,13 +255,12 @@ a:hover {
 /* The mark is a window. It moves one way and the text in it the other, by the same amount and
    with the same timing, so the text stays still and lines up with the field behind it. */
 .lens {
-  --mark: min(43vw, 41rem, 92vh);
-  --x: calc(var(--look-x) * 3.5vw);
-  --y: calc(var(--look-y) * 7vh);
+  --x: calc(var(--look-x) * min(2vw, 1.5rem));
+  --y: calc(var(--look-y) * min(4vh, 2rem));
 
   background: var(--jsonbro-blue);
-  -webkit-mask: url("/mark-white.svg") no-repeat calc(100% - var(--gutter)) 50% / var(--mark) auto;
-  mask: url("/mark-white.svg") no-repeat calc(100% - var(--gutter)) 50% / var(--mark) auto;
+  -webkit-mask: url("/mark-white.svg") no-repeat calc(100% - var(--gutter)) var(--mark-start) / var(--mark) auto;
+  mask: url("/mark-white.svg") no-repeat calc(100% - var(--gutter)) var(--mark-start) / var(--mark) auto;
   translate: var(--x) var(--y);
 }
 
@@ -427,6 +449,21 @@ a:hover {
   }
 }
 
+/* On the narrowest phones the logo and the button still share a row. */
+@media (max-width: 23rem) {
+  .masthead {
+    column-gap: 0.5rem;
+  }
+
+  .masthead img {
+    inline-size: 7.75rem;
+  }
+
+  .masthead .button {
+    padding-inline: 0.75rem;
+  }
+}
+
 /* Titles */
 
 .title {
@@ -496,8 +533,7 @@ a:hover {
 /* Text right on the wall gets a clear patch with soft edges, so no JSON runs through it. The
    patch is on the layer of the wall, so it never covers the text next to it. */
 .intro,
-.lead,
-.hero .places,
+.page-top .lead,
 .later p,
 .keys,
 .others ul,
@@ -507,8 +543,7 @@ a:hover {
 }
 
 .intro::before,
-.lead::before,
-.hero .places::before,
+.page-top .lead::before,
 .later p::before,
 .keys::before,
 .others ul::before,
@@ -525,23 +560,50 @@ a:hover {
 /* Hero */
 
 .hero {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   /* The header above it is 4.75rem high. */
-  min-block-size: calc(min(100vh, 66rem) - 4.75rem);
-  min-block-size: calc(min(100svh, 66rem) - 4.75rem);
+  min-block-size: calc(var(--hero) - 4.75rem);
   padding: 1rem var(--gutter) 3rem;
+}
+
+/* Gone from the window when what is under the hero gets to the mark, which then steps back. */
+.hero-end {
+  position: absolute;
+  inset-block: 0 calc(var(--mark-start) + var(--mark-block) + 3rem);
+  inset-inline-start: 0;
+  inline-size: 1px;
+  pointer-events: none;
 }
 
 .hero .title {
   max-inline-size: 7.8em;
 }
 
+.tagline {
+  margin-block-start: 1.75rem;
+  font-size: clamp(1.25rem, 2.3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tagline span {
+  display: inline-block;
+}
+
+.tagline em {
+  color: var(--jsonbro-sky);
+  font-style: normal;
+}
+
 .hero .lead {
-  max-inline-size: min(25em, 43vw);
-  margin-block-start: 1.5rem;
+  max-inline-size: min(27em, 43vw);
+  margin-block-start: 0.625rem;
+  color: var(--text-soft);
 }
 
 .hero .actions {
@@ -627,17 +689,40 @@ a:hover {
   block-size: 1.25rem;
 }
 
-.places .soon {
-  font-weight: 400;
+.places .later-places {
+  gap: 1rem;
+  color: var(--text-quiet);
+}
+
+.later-places span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 @media (max-width: 56rem) {
-  .hero {
+  :root {
     --mark: min(74vw, 22rem);
+    --mark-start: 8.25rem;
+  }
 
+  .hero {
     justify-content: flex-start;
-    /* The mark is 104 high for 123.56 wide. */
-    padding-block: calc(var(--mark) * 0.842 + 2.5rem) 4rem;
+    padding-block: calc(var(--mark-block) + 2.5rem) 4rem;
+  }
+
+  .clearing {
+    background: radial-gradient(
+      110vw 28rem at 50% calc(var(--mark-start) + var(--mark-block) + 20rem),
+      rgb(10 25 47 / 0.92) 55%,
+      transparent
+    );
+  }
+
+  /* The title is right under the mark here, so it steps back as soon as the page moves. */
+  .hero-end {
+    inset-block: -7rem auto;
+    block-size: 2.5rem;
   }
 
   .hero .lead,
@@ -646,9 +731,8 @@ a:hover {
   }
 
   .lens {
-    --mark: min(74vw, 22rem);
-    -webkit-mask-position: 50% 8.25rem;
-    mask-position: 50% 8.25rem;
+    -webkit-mask-position: 50% var(--mark-start);
+    mask-position: 50% var(--mark-start);
   }
 }
 
@@ -711,7 +795,7 @@ a:hover {
   border-color: var(--jsonbro-white);
 }
 
-.pick:is([aria-pressed="true"], :has(:checked)) {
+.pick:has(:checked) {
   border-color: var(--jsonbro-blue);
   background: var(--jsonbro-blue);
 }
@@ -729,206 +813,6 @@ a:hover {
 .pick:has(:focus-visible) {
   outline: 3px solid var(--jsonbro-white);
   outline-offset: 3px;
-}
-
-/* The engine, to try out */
-
-.try {
-  container-type: inline-size;
-  overflow: hidden;
-  border: 1px solid var(--edge);
-  border-block-start: 4px solid var(--jsonbro-blue);
-  border-radius: 0.75rem;
-  background: var(--sunken);
-}
-
-.try-samples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border-block-end: 1px solid var(--line);
-  background: var(--raised);
-}
-
-.try-panes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.try-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-block-size: 3rem;
-  padding-inline: 1.25rem 0.5rem;
-  color: var(--text-quiet);
-  font-size: 1rem;
-}
-
-.try-head h3 {
-  font-size: inherit;
-  font-weight: 400;
-}
-
-.try-copy {
-  min-inline-size: 4.75rem;
-  min-block-size: 2.75rem;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--jsonbro-sky);
-  font: 600 1rem/1 var(--sans);
-  cursor: pointer;
-}
-
-.try-copy:hover {
-  background: var(--jsonbro-blue);
-  color: var(--jsonbro-white);
-}
-
-/* Fixed heights, so the page stays where it is while you type. */
-.try-scroll {
-  block-size: 15rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-.try pre,
-.try textarea {
-  margin: 0;
-  padding: 0.25rem 1.25rem 1.25rem;
-  border: 0;
-  font: 400 1rem/1.75 var(--mono);
-  letter-spacing: 0;
-  tab-size: 2;
-}
-
-/* The text field lies on a copy of its text, which carries the marks and makes it grow. */
-.try-input {
-  position: relative;
-  min-block-size: 100%;
-}
-
-.try-input pre,
-.try-input textarea {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.try-input pre {
-  color: transparent;
-  user-select: none;
-}
-
-.try-input textarea {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: hidden;
-  resize: none;
-  outline-offset: -3px;
-  background: none;
-  color: var(--jsonbro-white);
-}
-
-.try-input[data-long] {
-  block-size: 100%;
-}
-
-.try-input[data-long] pre {
-  display: none;
-}
-
-.try-input[data-long] textarea {
-  overflow: auto;
-}
-
-.try-input mark {
-  border-radius: 2px;
-  background: none;
-  color: transparent;
-  text-decoration: underline wavy 1.5px var(--warn);
-  text-decoration-skip-ink: none;
-  text-underline-offset: 0.3em;
-}
-
-.try-input [data-here] {
-  background: #6b5418;
-}
-
-.try-report {
-  border-block-start: 1px solid var(--line);
-  background: var(--raised);
-}
-
-.try-report p {
-  padding: 0.875rem 1.25rem 0.625rem;
-  font-weight: 600;
-}
-
-.try-report ol {
-  block-size: 10.5rem;
-  margin: 0;
-  padding: 0 0.5rem 0.75rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-  list-style: none;
-}
-
-.try-report button {
-  display: flex;
-  gap: 1rem;
-  inline-size: 100%;
-  padding: 0.375rem 0.75rem;
-  border: 0;
-  border-radius: 0.25rem;
-  background: none;
-  color: var(--text-quiet);
-  font: 400 1rem/1.4 var(--sans);
-  text-align: start;
-  cursor: pointer;
-}
-
-.try-report button:hover {
-  background: #1a3258;
-  color: var(--jsonbro-white);
-}
-
-.try-report button:focus-visible {
-  outline-offset: -3px;
-}
-
-.try-report span {
-  flex: none;
-  min-inline-size: 3.25rem;
-  color: var(--muted);
-  font-family: var(--mono);
-}
-
-.try-report .serious span {
-  color: var(--warn);
-}
-
-@container (min-width: 50rem) {
-  .try-panes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .try-pane + .try-pane {
-    border-inline-start: 1px solid var(--line);
-  }
-
-  .try-scroll {
-    block-size: 19rem;
-  }
-}
-
-@container (max-width: 49.99rem) {
-  .try-pane + .try-pane {
-    border-block-start: 1px solid var(--line);
-  }
 }
 
 /* Pictures of the apps */

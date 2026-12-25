@@ -6,6 +6,7 @@ import { FIELD } from "../lib/field";
 
 <div class="field" aria-hidden="true">
   <pre class="wall broken" data-text={FIELD.broken}></pre>
+  <div class="clearing"></div>
   <div class="lens">
     <div class="lens-inner">
       <pre class="wall kept" data-text={FIELD.kept}></pre>
@@ -15,10 +16,10 @@ import { FIELD } from "../lib/field";
 </div>
 
 <script>
-  // This only says where to look and whether the hero is on screen. CSS does the moving.
+  // This only says where to look and whether the mark has the hero to itself. CSS does the moving.
   const root = document.documentElement;
   const field = document.querySelector<HTMLElement>(".field")!;
-  const hero = document.querySelector("[data-hero]");
+  const hero = document.querySelector("[data-hero-end]");
 
   if (hero) {
     let width = 1;
@@ -28,10 +29,9 @@ import { FIELD } from "../lib/field";
       ({ width, height } = entry.contentRect);
     }).observe(field);
 
-    new IntersectionObserver(
-      ([entry]) => root.toggleAttribute("data-calm", entry.intersectionRatio < 0.6),
-      { threshold: 0.6 },
-    ).observe(hero);
+    new IntersectionObserver((entries) => {
+      root.toggleAttribute("data-calm", !entries.at(-1)!.isIntersecting);
+    }).observe(hero);
 
     addEventListener("pointermove", ({ pointerType, clientX, clientY }) => {
       if (pointerType !== "mouse" || root.hasAttribute("data-calm")) return;
