@@ -28,6 +28,7 @@
 
   /* Mixed from the brand. */
   --text-quiet: #b9c8de;
+  --text-soft: #e3ebf7;
   --line: #24395a;
   --raised: #0e2140;
   --blue-deep: #0f55cf;
@@ -45,6 +46,8 @@
   --field: #234372;
   --field-calm: #11233f;
   --lens-calm: #0d2040;
+  /* Ink, with a little of the mark showing through. */
+  --patch: rgb(10 25 47 / 0.88);
 
   --sans: Archivo, system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -484,8 +487,39 @@ a:hover {
 }
 
 .intro {
-  max-inline-size: 34em;
-  color: var(--text-quiet);
+  max-inline-size: 30em;
+  color: var(--text-soft);
+  font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+  line-height: 1.5;
+}
+
+/* Text right on the wall gets a clear patch with soft edges, so no JSON runs through it. The
+   patch is on the layer of the wall, so it never covers the text next to it. */
+.intro,
+.lead,
+.hero .places,
+.later p,
+.keys,
+.others ul,
+.part > .ways > p,
+.commands .command > p {
+  position: relative;
+}
+
+.intro::before,
+.lead::before,
+.hero .places::before,
+.later p::before,
+.keys::before,
+.others ul::before,
+.part > .ways > p::before,
+.commands .command > p::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--patch);
+  box-shadow: 0 0 1.25rem 0.75rem var(--patch);
 }
 
 /* Hero */
@@ -993,8 +1027,9 @@ a:hover {
 }
 
 .later p {
+  inline-size: fit-content;
   margin-block-start: 1rem;
-  color: var(--text-quiet);
+  color: var(--text-soft);
 }
 
 .later h3 span {
