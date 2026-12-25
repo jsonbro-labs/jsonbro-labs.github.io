@@ -16,7 +16,7 @@ Work on `develop`. Merging into `main` publishes the site.
 | `src/site.ts` | The projects: names, versions, status and addresses |
 | `src/apps.ts` | What the pages of the three apps say |
 | `src/shots.ts` | The pictures of the apps, and what is on them |
-| `src/pages/[app].astro` | The page of an app: `/vscode/`, `/gui/` and `/tui/` |
+| `src/pages/[app].astro` | The page of an app: `/vscode/`, `/desktop/` and `/tui/`. `/gui/` is the app itself, published from the [`gui`](https://github.com/jsonbro-labs/gui) repository |
 | `src/pages/core.astro` | The page of the engine |
 | `src/pages/projects.astro` | How to install each project |
 | `src/components/Ways.astro` | The commands to install them |

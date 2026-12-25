@@ -1,6 +1,6 @@
 ---
 import logo from "../assets/logos/jsonbro-labs.svg";
-import { KEYS, ORG, PROJECTS } from "../site";
+import { KEYS, ORG, page, PROJECTS } from "../site";
 const here = Astro.url.pathname;
 const current = (page: string) => (here === page ? "page" : undefined);
 ---
@@ -9,7 +9,7 @@ const current = (page: string) => (here === page ? "page" : undefined);
   <a class="masthead-logo" href="/" aria-current={current("/")}><img src={logo.src} width="836" height="116" alt="JSONBro Labs" /></a>
   <nav aria-label="Main">
     <ul>
-      {KEYS.map((id) => <li><a href={`/${id}/`} aria-current={current(`/${id}/`)}>{PROJECTS[id].name}</a></li>)}
+      {KEYS.map((id) => <li><a href={page(id)} aria-current={current(page(id))}>{PROJECTS[id].name}</a></li>)}
       <li class="masthead-code"><a href={ORG}>GitHub</a></li>
     </ul>
     <a class="button" href="/projects/" aria-current={current("/projects/")}>Get the tools</a>

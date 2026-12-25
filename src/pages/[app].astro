@@ -1,5 +1,5 @@
 ---
-// The pages of the three apps: /vscode/, /gui/ and /tui/.
+// The pages of the three apps: /vscode/, /desktop/ and /tui/.
 import Command from "../components/Command.astro";
 import Others from "../components/Others.astro";
 import PageTop from "../components/PageTop.astro";
@@ -10,9 +10,9 @@ import Ways from "../components/Ways.astro";
 import { APPS } from "../apps";
 import Base from "../layouts/Base.astro";
 import { SHOTS } from "../shots";
-import { PROJECTS } from "../site";
+import { PROJECTS, slug } from "../site";
 
-export const getStaticPaths = () => (Object.keys(APPS) as (keyof typeof APPS)[]).map((app) => ({ params: { app }, props: { app } }));
+export const getStaticPaths = () => (Object.keys(APPS) as (keyof typeof APPS)[]).map((app) => ({ params: { app: slug(app) }, props: { app } }));
 const { app } = Astro.props;
 const { title, description, lead, format, picture, compare, more, keys } = APPS[app];
 const { format: formatShot, tree, graph, diff } = SHOTS[app];

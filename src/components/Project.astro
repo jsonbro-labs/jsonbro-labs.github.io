@@ -1,6 +1,6 @@
 ---
 // One entry of the JSON document on the home page.
-import { PROJECTS, repo, type ProjectKey } from "../site";
+import { page, PROJECTS, repo, type ProjectKey } from "../site";
 import Facts from "./Facts.astro";
 interface Props {
   id: ProjectKey;
@@ -17,7 +17,7 @@ const { name, icon, status, about, facts } = PROJECTS[id];
       <p class="status">{status}</p>
       <p>{about}</p>
       <div class="actions">
-        <a class="button" href={`/${id}/`} aria-label={`See it: ${name}`}>See it</a>
+        <a class="button" href={page(id)} aria-label={`See it: ${name}`}>See it</a>
         <a href={`/projects/#${id}`} aria-label={`Get it: ${name}`}>Get it</a>
         <a href={repo(id)} aria-label={`Code: ${name}`}>Code</a>
       </div>

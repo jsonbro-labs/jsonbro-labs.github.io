@@ -2,7 +2,7 @@
 import Title from "../components/Title.astro";
 import Ways from "../components/Ways.astro";
 import Base from "../layouts/Base.astro";
-import { ISSUES, KEYS, LATER, PROJECTS } from "../site";
+import { ISSUES, KEYS, LATER, page, PROJECTS } from "../site";
 ---
 
 <Base
@@ -25,7 +25,7 @@ import { ISSUES, KEYS, LATER, PROJECTS } from "../site";
             <h2>{PROJECTS[id].name}</h2>
             <p class="status">{PROJECTS[id].status}</p>
             <p>{PROJECTS[id].about}</p>
-            <div class="actions"><a href={`/${id}/`} aria-label={`See it: ${PROJECTS[id].name}`}>See it</a></div>
+            <div class="actions"><a href={page(id)} aria-label={`See it: ${PROJECTS[id].name}`}>See it</a></div>
           </div>
           <Ways {id} />
         </section>

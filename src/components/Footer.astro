@@ -1,7 +1,7 @@
 ---
 import wordmark from "../assets/logos/wordmark.svg";
 import { REPAIRED } from "../lib/field";
-import { BRAND, ISSUES, KEYS, MARKETPLACE, ORG, PROJECTS, repo } from "../site";
+import { BRAND, ISSUES, KEYS, MARKETPLACE, ORG, page, PROJECTS, repo } from "../site";
 ---
 
 <footer class="footer">
@@ -15,7 +15,7 @@ import { BRAND, ISSUES, KEYS, MARKETPLACE, ORG, PROJECTS, repo } from "../site";
     <div>
       <h3>Tools</h3>
       <ul>
-        {KEYS.map((id) => <li><a href={`/${id}/`}>{PROJECTS[id].name}</a></li>)}
+        {KEYS.map((id) => <li><a href={page(id)}>{PROJECTS[id].name}</a></li>)}
         <li><a href="/projects/">Install them</a></li>
       </ul>
     </div>

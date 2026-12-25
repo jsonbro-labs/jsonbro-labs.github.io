@@ -13,7 +13,7 @@ export const MARKETPLACE = "https://marketplace.visualstudio.com/items?itemName=
 /** Values as they are written in JSON. */
 export type Facts = Record<string, string | number | null>;
 
-/** The keys are the names of the repositories, and of the pages. */
+/** The keys are the names of the repositories. `page` says where the page of each one is. */
 export const PROJECTS = {
   vscode: {
     name: "VS Code",
@@ -48,6 +48,9 @@ export const PROJECTS = {
 export type ProjectKey = keyof typeof PROJECTS;
 export const KEYS = Object.keys(PROJECTS) as ProjectKey[];
 export const repo = (id: ProjectKey) => `${ORG}/${id}`;
+/** The name of a project's page. `/gui/` is the app itself, published from its own repository. */
+export const slug = (id: ProjectKey) => (id === "gui" ? "desktop" : id);
+export const page = (id: ProjectKey) => `/${slug(id)}/`;
 export const ISSUES = `${repo("core")}/issues`;
 
 /** Editors without a project yet. */
