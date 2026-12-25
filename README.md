@@ -25,7 +25,8 @@ Work on `develop`. Merging into `main` publishes the site.
 
 ## When something is released
 
-- **A version or a status** changes in `src/site.ts`. If there is now something to download, also
+- **A version or a status** changes in `src/site.ts`. The desktop app's downloads follow its version
+  there, so change it once the release is out. If there is now something to download, also
   change `src/components/Ways.astro`.
 - **The core:** also change the tag in `Ways.astro`, and run the samples in `src/pages/core.astro`
   against the new version.

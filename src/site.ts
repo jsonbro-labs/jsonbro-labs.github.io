@@ -25,7 +25,7 @@ export const PROJECTS = {
   gui: {
     name: "Desktop",
     icon: desktop,
-    status: "First version, no download yet",
+    status: "Released",
     about: "The same workbench in a window of its own, with a history, a command bar and 18 themes.",
     facts: { version: "0.1.0", "12 MB file": "0.7 seconds", engine: "core, in Rust", license: "MIT", price: 0 },
   },
@@ -51,6 +51,8 @@ export const repo = (id: ProjectKey) => `${ORG}/${id}`;
 /** The name of a project's page. `/gui/` is the app itself, published from its own repository. */
 export const slug = (id: ProjectKey) => (id === "gui" ? "desktop" : id);
 export const page = (id: ProjectKey) => `/${slug(id)}/`;
+/** The desktop app as a website. */
+export const IN_BROWSER = "/gui/";
 export const ISSUES = `${repo("core")}/issues`;
 
 /** Editors without a project yet. */

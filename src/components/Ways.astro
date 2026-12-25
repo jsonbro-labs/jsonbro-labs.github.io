@@ -1,11 +1,13 @@
 ---
 // How to get a project.
-import { MARKETPLACE, repo, type ProjectKey } from "../site";
+import { IN_BROWSER, MARKETPLACE, PROJECTS, repo, type ProjectKey } from "../site";
 import Command from "./Command.astro";
 interface Props {
   id: ProjectKey;
 }
 const { id } = Astro.props;
+const gui = PROJECTS.gui.facts.version;
+const files = `${repo("gui")}/releases/download/v${gui}`;
 ---
 
 <div class="ways">
@@ -16,10 +18,11 @@ const { id } = Astro.props;
     <p>No Marketplace on this machine? <a href={`${repo("vscode")}/releases/latest/download/jsonbro-latest.vsix`}>Download the latest VSIX</a>.</p>
   )}
   {id === "gui" && (
-    <p>There’s no ready-made download yet. To build it you need <a href="https://rustup.rs">Rust</a> 1.93 or newer, <a href="https://nodejs.org">Node.js</a> and <a href="https://pnpm.io">pnpm</a>, and on Linux also <a href="https://tauri.app/start/prerequisites/#linux">what Tauri needs</a>.</p>
-    <Command label="Get the code" code="git clone https://github.com/jsonbro-labs/gui && cd gui" />
-    <Command label="Build it" code="pnpm install && pnpm tauri build" />
-    <p>The app is then in <code>target/release/bundle</code>. So far it has only been used on macOS.</p>
+    <a class="button" href={IN_BROWSER}>Open it in your browser</a>
+    <p>There’s nothing to install, and your documents stay on your computer.</p>
+    <Command label="Or install the app on macOS or Linux" code="curl -fsSL https://raw.githubusercontent.com/jsonbro-labs/gui/main/install.sh | sh" />
+    <p>You can also download {gui} for <a href={`${files}/jsonbro-gui-${gui}-macos-universal.dmg`}>macOS</a>, <a href={`${files}/jsonbro-gui-${gui}-windows-x86_64-setup.exe`}>Windows</a> or <a href={`${repo("gui")}/releases/tag/v${gui}`}>Linux</a>. macOS and Windows stop a downloaded app the first time, because Apple and Microsoft don’t know its developer. On a Mac, allow it in System Settings, under Privacy &amp; Security. On Windows, choose More info, then Run anyway.</p>
+    <Command label="Or run it in Docker, at http://localhost:7878" code="docker run -d --name jsonbro --restart unless-stopped -p 127.0.0.1:7878:7878 -v jsonbro:/data ghcr.io/jsonbro-labs/jsonbro" />
   )}
   {id === "tui" && (
     <p>There’s no ready-made download yet, so Cargo builds it for you. You need <a href="https://rustup.rs">Rust</a> 1.93 or newer.</p>
