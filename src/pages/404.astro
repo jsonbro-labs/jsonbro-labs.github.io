@@ -1,0 +1,12 @@
+---
+import Title from "../components/Title.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found: JSONBro Labs" description="There is no page at this address." calm>
+  <div class="page-top missing">
+    <Title>Nothing to <mark slot="end">parse</mark></Title>
+    <p class="lead">There is no page at this address, and that’s one thing we can’t repair.</p>
+    <div class="actions"><a class="button" href="/">Go to the start</a><a class="button quiet" href="/projects/">Get the tools</a></div>
+  </div>
+</Base>

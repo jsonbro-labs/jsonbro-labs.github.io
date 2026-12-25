@@ -1,63 +1,49 @@
 ---
-import terminal from "../assets/terminal.html?raw";
-import shot from "../assets/shots/vscode-format.webp";
-import shotNarrow from "../assets/shots/vscode-format-narrow.webp";
-import shotPhone from "../assets/shots/vscode-format-phone.webp";
 import Hero from "../components/Hero.astro";
+import Part from "../components/Part.astro";
+import Playground from "../components/Playground.astro";
 import Project from "../components/Project.astro";
+import Viewer from "../components/Viewer.astro";
 import Base from "../layouts/Base.astro";
-import { ISSUES, LATER } from "../site";
+import { SHOTS, VIEWS } from "../shots";
+import { ISSUES, KEYS, LATER, PROJECTS } from "../site";
+
+const apps = Object.keys(SHOTS) as (keyof typeof SHOTS)[];
+const choices = [
+  { label: "App", options: apps.map((app) => ({ value: app, name: PROJECTS[app].name, icon: PROJECTS[app].icon })) },
+  { label: "View", options: VIEWS },
+];
+const shots = Object.fromEntries(
+  apps.flatMap((app) => Object.entries(SHOTS[app]).map(([view, shot]) => [`${app}-${view}`, shot])),
+);
 ---
 
 <Base
   title="JSONBro Labs: open-source tools for JSON"
-  description="Open-source tools to format, explore, search and compare JSON, in VS Code, the terminal and the browser."
+  description="Open-source tools to format, picture, search and compare JSON, in VS Code, on your desktop and in the terminal. They repair what’s broken."
 >
   <Hero />
 
-  <section class="projects" id="projects">
-    <h2 class="heading">One JSON, <em>wherever you work.</em></h2>
-    <p class="intro">Every tool reads the same broken files and makes the same repairs. One shared engine is being built to run them all.</p>
+  <Part
+    id="try"
+    title={["Broken JSON in,", "clean JSON out."]}
+    text="This is the real engine, the same Rust that’s in every JSONBro tool. It runs in your browser, so what you type stays there."
+  >
+    <Playground />
+  </Part>
 
+  <Part
+    title={["Same order,", "three apps."]}
+    text="Every app has the same views of a document. Pick where you work, and how you want to look at it."
+  >
+    <Viewer id="apps" {choices} {shots} />
+  </Part>
+
+  <Part id="projects" title={["One JSON,", "wherever you work."]}>
     <div class="document">
       <div class="brace" aria-hidden="true">{"{"}</div>
       <div class="entries">
-        <Project id="vscode" wide>
-          <p>JSONBro for Visual Studio Code. Paste JSON and read it formatted, as a tree or as a graph, then compare two documents by structure. Every repair is listed, and clicking one takes you to its line.</p>
-          <picture slot="show">
-            <source media="(max-width: 30rem)" srcset={shotPhone.src} width={shotPhone.width} height={shotPhone.height} />
-            <source media="(max-width: 48rem)" srcset={shotNarrow.src} width={shotNarrow.width} height={shotNarrow.height} />
-            <img src={shot.src} width={shot.width} height={shot.height} loading="lazy" alt="JSONBro in VS Code. A broken order on one line, and beside it the same order formatted, under a list of the 69 repairs." />
-          </picture>
-        </Project>
-
-        <Project id="tui">
-          <p>JSONBro for the terminal. The same three views, from the keyboard or the mouse, in your terminal’s own colors. Give it a file, two files to compare, or pipe something in.</p>
-          <div slot="show" class="terminal" role="img" aria-label="JSONBro in a terminal, showing the same order formatted above a list of its repairs.">
-            <pre class="screen" aria-hidden="true" set:html={terminal.trimEnd()} />
-          </div>
-        </Project>
-
-        <Project id="core">
-          <p>The engine, in Rust. It parses, repairs, formats, searches and compares, and every JSONBro tool is moving onto it. You can build on it too.</p>
-          <pre slot="show" class="code" tabindex="0" role="region" aria-label="Example in Rust"><code><span class="k">use</span> jsonbro_core::{"{"}
-    format, parse, FormatOptions, ParseOptions,
-{"}"};
-
-<span class="k">let</span> document = parse(
-    <span class="s">"{"{"}name: 'Ada', tags: [1, 2,]{"}"}"</span>,
-    &amp;ParseOptions::default(),
-)?;
-<span class="k">let</span> formatted = format(
-    &amp;document,
-    &amp;FormatOptions::default(),
-)?;</code></pre>
-        </Project>
-
-        <Project id="web">
-          <p>JSONBro in a browser tab, with nothing to install. We’ve only just made the repository, so for now it’s an empty object.</p>
-        </Project>
-
+        {KEYS.map((id) => <Project {id} />)}
         <section class="entry later">
           {LATER.map(({ key, name }, at) => <h3 aria-label={`${name}, not yet`}>"{key}"<span>: null{at < LATER.length - 1 && ","}</span></h3>)}
           <p>Not yet. If you want one of these, or an editor that isn’t here, <a href={ISSUES}>tell us which</a>.</p>
@@ -65,5 +51,5 @@ import { ISSUES, LATER } from "../site";
       </div>
       <div class="brace" aria-hidden="true">{"}"}</div>
     </div>
-  </section>
+  </Part>
 </Base>

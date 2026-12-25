@@ -1,0 +1,12 @@
+---
+// What there is to know about a project, as JSON.
+import type { Facts } from "../site";
+interface Props {
+  facts: Facts;
+}
+const facts = Object.entries(Astro.props.facts);
+const kind = (value: Facts[string]) => (value === null ? "word" : typeof value);
+---
+
+<pre class="facts syntax"><code><span class="mark">{"{"}</span>
+{facts.map(([key, value], at) => <Fragment>  <span class="key">{JSON.stringify(key)}</span><span class="mark">: </span><span class={kind(value)}>{JSON.stringify(value)}</span>{at < facts.length - 1 && <span class="mark">,</span>}{"\n"}</Fragment>)}<span class="mark">{"}"}</span></code></pre>

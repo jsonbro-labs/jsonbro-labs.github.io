@@ -14,18 +14,3 @@ const { label, code } = Astro.props;
     <button type="button" data-copy={code} aria-label={`Copy: ${code}`}>Copy</button>
   </div>
 </div>
-
-<script>
-  const status = document.querySelector("[data-copy-status]")!;
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-    button.addEventListener("click", async () => {
-      const copied = await navigator.clipboard.writeText(button.dataset.copy!).then(() => true, () => false);
-      button.textContent = copied ? "Copied" : "Failed";
-      status.textContent = copied ? "Copied" : "Couldn’t copy. Select the text instead.";
-      setTimeout(() => {
-        button.textContent = "Copy";
-        status.textContent = "";
-      }, 2000);
-    });
-  }
-</script>

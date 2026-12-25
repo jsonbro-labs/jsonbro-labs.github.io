@@ -32,17 +32,26 @@
   --raised: #0e2140;
   --blue-deep: #0f55cf;
   --warn: #f0c969;
+  --edge: #35517d;
+  --sunken: #081428;
+  --muted: #8fa3c2;
+
+  /* Parts of JSON, and of the code samples. */
+  --json-string: #7fd6a2;
+  --json-number: #f5a97f;
+  --json-word: #cba6f7;
 
   /* The JSON behind the page. */
   --field: #234372;
-  --field-calm: #14284a;
-  --lens-calm: #10244a;
+  --field-calm: #11233f;
+  --lens-calm: #0d2040;
 
   --sans: Archivo, system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
   --gutter: max(clamp(1.25rem, 5vw, 5rem), (100vw - 84rem) / 2);
   --radius: 0.5rem;
+  --space: clamp(4.5rem, 9vw, 8rem);
 
   color-scheme: dark;
 }
@@ -253,11 +262,11 @@ a:hover {
 }
 
 [data-calm] .lens .kept {
-  color: #1c3a6c;
+  color: #152d54;
 }
 
 [data-calm] .lens .repairs {
-  color: #2f5da6;
+  color: #1c3c70;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -266,11 +275,23 @@ a:hover {
     transition:
       translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
       background-color 0.6s;
+  }
+
+  body:has([data-hero]) :is(.lens, .lens-inner) {
     animation: shades-on 1.5s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
   }
 
-  .lens-inner {
+  body:has([data-hero]) .lens-inner {
     animation-name: shades-on-inner;
+  }
+
+  /* A soft change from one page to the next, where the browser can. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  [data-shot]:not([hidden]) {
+    animation: appear 0.25s;
   }
 
   .title mark::before {
@@ -301,6 +322,12 @@ a:hover {
   }
 }
 
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes highlight {
   from {
     scale: 0 1;
@@ -314,20 +341,22 @@ a:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 1.5rem var(--gutter);
+  gap: 0 1.5rem;
+  padding: 1rem var(--gutter);
 }
 
 .masthead img {
-  inline-size: clamp(11rem, 16vw, 14rem);
+  inline-size: clamp(10rem, 16vw, 13rem);
 }
 
-.masthead nav {
+.masthead nav,
+.masthead ul {
   display: flex;
-  gap: clamp(1rem, 3vw, 1.75rem);
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 2rem);
 }
 
-.masthead a {
+.masthead a:not(.button) {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
@@ -336,9 +365,63 @@ a:hover {
   text-decoration: none;
 }
 
-.masthead nav a:hover,
-.masthead nav [aria-current] {
-  text-decoration: underline;
+.masthead li a:hover {
+  color: var(--jsonbro-sky);
+}
+
+.masthead li [aria-current] {
+  box-shadow: inset 0 -3px var(--jsonbro-blue);
+}
+
+.masthead .button {
+  min-block-size: 2.75rem;
+  padding-inline: 1.125rem;
+}
+
+@media (min-width: 56rem) {
+  .masthead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  /* Once there is something to read under it. A layer of its own, so only it has to fade. */
+  .masthead::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-block-end: 1px solid var(--line);
+    background: var(--jsonbro-ink);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  [data-calm] .masthead::before {
+    opacity: 1;
+  }
+
+  html {
+    scroll-padding-block-start: 6rem;
+  }
+}
+
+/* On a phone the links get a row of their own under the logo and the button. */
+@media (max-width: 55.99rem) {
+  .masthead nav {
+    display: contents;
+  }
+
+  .masthead ul {
+    order: 1;
+    inline-size: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .masthead-code {
+    display: none;
+  }
 }
 
 /* Titles */
@@ -388,8 +471,8 @@ a:hover {
 }
 
 .heading {
-  max-inline-size: 14em;
   font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+  text-wrap: balance;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -402,7 +485,6 @@ a:hover {
 
 .intro {
   max-inline-size: 34em;
-  margin-block-start: 1.25rem;
   color: var(--text-quiet);
 }
 
@@ -413,10 +495,10 @@ a:hover {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  /* The header above it is 5.75rem high. */
-  min-block-size: calc(min(100vh, 70rem) - 5.75rem);
-  min-block-size: calc(min(100svh, 70rem) - 5.75rem);
-  padding: 1rem var(--gutter) 4rem;
+  /* The header above it is 4.75rem high. */
+  min-block-size: calc(min(100vh, 66rem) - 4.75rem);
+  min-block-size: calc(min(100svh, 66rem) - 4.75rem);
+  padding: 1rem var(--gutter) 3rem;
 }
 
 .hero .title {
@@ -450,7 +532,7 @@ a:hover {
 }
 
 .repair-before {
-  color: #8fa3c2;
+  color: var(--muted);
 }
 
 .repair-before b {
@@ -493,6 +575,19 @@ a:hover {
   font-weight: 500;
 }
 
+.places a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  color: var(--jsonbro-white);
+  text-decoration-color: var(--edge);
+}
+
+.places a:hover {
+  text-decoration-color: currentcolor;
+}
+
 .places img {
   inline-size: 1.25rem;
   block-size: 1.25rem;
@@ -518,25 +613,356 @@ a:hover {
 
   .lens {
     --mark: min(74vw, 22rem);
-    -webkit-mask-position: 50% 6.25rem;
-    mask-position: 50% 6.25rem;
+    -webkit-mask-position: 50% 8.25rem;
+    mask-position: 50% 8.25rem;
   }
 }
 
-/* The projects, as one JSON document */
+/* Parts of a page: a heading, a few words beside it, and what they are about */
 
-.projects {
-  padding: clamp(4.5rem, 9vw, 8rem) var(--gutter);
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 3.5vw, 3rem);
+  padding: calc(var(--space) / 2) var(--gutter);
 }
+
+.part-text {
+  display: grid;
+  gap: 1rem 4rem;
+}
+
+@media (min-width: 64rem) {
+  .part-text {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: end;
+  }
+}
+
+.hero + .part {
+  padding-block-start: var(--space);
+}
+
+.icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin-block-end: 1.25rem;
+}
+
+/* JSON, in color */
+
+.syntax .key { color: var(--jsonbro-sky); }
+.syntax .string { color: var(--json-string); }
+.syntax .number { color: var(--json-number); }
+.syntax .word { color: var(--json-word); }
+.syntax .mark { color: var(--muted); }
+
+/* A choice between a few things */
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--jsonbro-ink);
+  color: var(--jsonbro-white);
+  font: 500 1rem/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.pick:hover {
+  border-color: var(--jsonbro-white);
+}
+
+.pick:is([aria-pressed="true"], :has(:checked)) {
+  border-color: var(--jsonbro-blue);
+  background: var(--jsonbro-blue);
+}
+
+.pick:has(:checked) img {
+  filter: brightness(0) invert(1);
+}
+
+.pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pick:has(:focus-visible) {
+  outline: 3px solid var(--jsonbro-white);
+  outline-offset: 3px;
+}
+
+/* The engine, to try out */
+
+.try {
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-block-start: 4px solid var(--jsonbro-blue);
+  border-radius: 0.75rem;
+  background: var(--sunken);
+}
+
+.try-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-block-end: 1px solid var(--line);
+  background: var(--raised);
+}
+
+.try-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.try-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 3rem;
+  padding-inline: 1.25rem 0.5rem;
+  color: var(--text-quiet);
+  font-size: 1rem;
+}
+
+.try-head h3 {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.try-copy {
+  min-inline-size: 4.75rem;
+  min-block-size: 2.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--jsonbro-sky);
+  font: 600 1rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.try-copy:hover {
+  background: var(--jsonbro-blue);
+  color: var(--jsonbro-white);
+}
+
+/* Fixed heights, so the page stays where it is while you type. */
+.try-scroll {
+  block-size: 15rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.try pre,
+.try textarea {
+  margin: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+  border: 0;
+  font: 400 1rem/1.75 var(--mono);
+  letter-spacing: 0;
+  tab-size: 2;
+}
+
+/* The text field lies on a copy of its text, which carries the marks and makes it grow. */
+.try-input {
+  position: relative;
+  min-block-size: 100%;
+}
+
+.try-input pre,
+.try-input textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.try-input pre {
+  color: transparent;
+  user-select: none;
+}
+
+.try-input textarea {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  resize: none;
+  outline-offset: -3px;
+  background: none;
+  color: var(--jsonbro-white);
+}
+
+.try-input[data-long] {
+  block-size: 100%;
+}
+
+.try-input[data-long] pre {
+  display: none;
+}
+
+.try-input[data-long] textarea {
+  overflow: auto;
+}
+
+.try-input mark {
+  border-radius: 2px;
+  background: none;
+  color: transparent;
+  text-decoration: underline wavy 1.5px var(--warn);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.3em;
+}
+
+.try-input [data-here] {
+  background: #6b5418;
+}
+
+.try-report {
+  border-block-start: 1px solid var(--line);
+  background: var(--raised);
+}
+
+.try-report p {
+  padding: 0.875rem 1.25rem 0.625rem;
+  font-weight: 600;
+}
+
+.try-report ol {
+  block-size: 10.5rem;
+  margin: 0;
+  padding: 0 0.5rem 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.try-report button {
+  display: flex;
+  gap: 1rem;
+  inline-size: 100%;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--text-quiet);
+  font: 400 1rem/1.4 var(--sans);
+  text-align: start;
+  cursor: pointer;
+}
+
+.try-report button:hover {
+  background: #1a3258;
+  color: var(--jsonbro-white);
+}
+
+.try-report button:focus-visible {
+  outline-offset: -3px;
+}
+
+.try-report span {
+  flex: none;
+  min-inline-size: 3.25rem;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.try-report .serious span {
+  color: var(--warn);
+}
+
+@container (min-width: 50rem) {
+  .try-panes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .try-pane + .try-pane {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .try-scroll {
+    block-size: 19rem;
+  }
+}
+
+@container (max-width: 49.99rem) {
+  .try-pane + .try-pane {
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+/* Pictures of the apps */
+
+.shot {
+  overflow: auto hidden;
+  border-radius: 0.75rem;
+  background: var(--sunken);
+}
+
+.shot:not(.bare) {
+  border-block-start: 4px solid var(--jsonbro-blue);
+}
+
+.shot.bare {
+  background: none;
+}
+
+.shot a {
+  display: block;
+  min-inline-size: 44rem;
+  cursor: zoom-in;
+}
+
+.shot a:focus-visible {
+  outline-offset: -3px;
+}
+
+.shot img {
+  inline-size: 100%;
+  /* The windows in the pictures have round corners of their own. */
+  border-end-start-radius: 1.5% 2.4%;
+  border-end-end-radius: 1.5% 2.4%;
+}
+
+.viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.viewer-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+
+.viewer fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.viewer .pick {
+  position: relative;
+}
+
+/* The projects, as one JSON document */
 
 .document,
 .list {
   --step: clamp(0.875rem, 3.2vw, 3rem);
   --key: clamp(1.625rem, 3.6vw, 3rem);
-}
-
-.document {
-  margin-block-start: clamp(2.5rem, 5vw, 4rem);
 }
 
 .brace,
@@ -554,19 +980,16 @@ a:hover {
 
 .entries {
   display: grid;
-  gap: clamp(2.5rem, 5vw, 4.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
   margin-inline-start: 0.28em;
   padding-block: clamp(1rem, 2vw, 1.75rem);
   padding-inline-start: var(--step);
-  border-inline-start: 1px solid #35517d;
+  border-inline-start: 1px solid var(--edge);
 }
 
-.entries > * {
-  min-inline-size: 0;
-}
-
-.entry .close {
-  margin-block-start: 0.75rem;
+.entry .panel {
+  margin-block: 1rem 0.75rem;
 }
 
 .later p {
@@ -575,7 +998,7 @@ a:hover {
 }
 
 .later h3 span {
-  color: #8fa3c2;
+  color: var(--json-word);
 }
 
 /* A solid surface, for reading over the JSON */
@@ -584,10 +1007,6 @@ a:hover {
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--raised);
-}
-
-.entry .panel {
-  margin-block-start: 1rem;
 }
 
 .panel-text {
@@ -600,109 +1019,234 @@ a:hover {
   color: var(--text-quiet);
 }
 
+.panel .status {
+  color: var(--jsonbro-sky);
+  font-weight: 500;
+}
+
+.panel .status + p {
+  margin-block-start: 0.5rem;
+}
+
 .panel .actions {
   margin-block-start: 1.5rem;
 }
 
-.icon {
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  margin-block-end: 1.25rem;
-}
-
-.panel-show {
-  container-type: inline-size;
-  border-block-start: 1px solid var(--line);
-  background: #081428;
-}
-
-.panel-show img {
-  inline-size: 100%;
-}
-
-@media (min-width: 64rem) {
-  .panel.filled:not(.wide) {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .panel:not(.wide) > .panel-show {
-    border-block-start: 0;
-    border-inline-start: 1px solid var(--line);
-  }
-
-  .wide .panel-text {
-  align-self: center;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 2rem;
-    align-items: center;
-  }
-
-  .wide .icon {
-    margin: 0;
-  }
-
-  .wide .actions {
-    margin: 0;
-  }
-}
-
-.terminal {
-  color: #dce6f5;
-}
-
-/* The terminal is 84 columns wide and a character is 0.6em, so it always fits its panel. */
-.screen {
-  padding: 2.5cqi;
-  font: 400 calc(95cqi / 84 / 0.6) / 1.3 var(--mono);
-}
-
-.screen i {
-  display: inline-block;
-  inline-size: 1ch;
-  overflow: visible;
-  font-style: normal;
-  line-height: 1;
-}
-
-.screen .bold { font-weight: 600; }
-.screen .dim { color: #8296b4; }
-.screen .fg2 { color: #7fd6a2; }
-.screen .fg3 { color: #f0c969; }
-.screen .fg4 { color: var(--jsonbro-sky); }
-.screen .fg5 { color: #d7a6f2; }
-.screen .fg6 { color: #7fd3e6; }
-.screen .fg15 { color: var(--jsonbro-white); }
-.screen .bg4 { background: var(--jsonbro-blue); }
-.screen .reverse { background: #dce6f5; color: var(--jsonbro-ink); }
-
-.code {
-  padding: clamp(1.25rem, 4cqi, 2.5rem);
+.facts {
   overflow-x: auto;
-  font: 400 clamp(0.875rem, 2.5cqi, 1rem) / 1.65 var(--mono);
+  font: 400 clamp(0.875rem, 1.25vw, 1.125rem) / 1.75 var(--mono);
 }
 
-.code code {
+.facts code {
   font: inherit;
 }
 
-.code .s { color: #7fd6a2; }
-.code .k { color: var(--jsonbro-sky); }
-.code .c { color: #8296b4; }
+.panel .facts {
+  display: grid;
+  align-content: center;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-block-start: 1px solid var(--line);
+  background: var(--sunken);
+}
 
-/* The projects page */
+@media (min-width: 64rem) {
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel.split > :last-child {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+}
+
+/* The top of a page */
 
 .page-top {
   padding: clamp(2rem, 5vw, 4.5rem) var(--gutter) 0;
 }
 
 .page-top .lead {
-  margin-block-start: 1.25rem;
+  max-inline-size: 34em;
+  margin-block-start: 1.5rem;
 }
 
+.page-top .actions {
+  gap: 0.75rem;
+  margin-block-start: 2rem;
+}
+
+.missing {
+  padding-block-end: var(--space);
+}
+
+.project-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem 4rem;
+  padding-block-end: calc(var(--space) / 2);
+}
+
+.project-top .icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.project-top .title {
+  font-size: clamp(2.875rem, 5.6vw, 5.5rem);
+}
+
+.project-top .facts {
+  align-self: end;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--sunken);
+}
+
+@media (min-width: 64rem) {
+  .project-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* Keys */
+
+.keys {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.keys th,
+.keys td {
+  padding: 0.75rem 1rem 0.75rem 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.keys thead th {
+  color: var(--text-quiet);
+  font-weight: 400;
+}
+
+.keys tbody th {
+  font-weight: 500;
+}
+
+.keys span {
+  margin-inline: 0.375rem;
+  color: var(--text-quiet);
+}
+
+kbd {
+  display: inline-block;
+  min-inline-size: 2rem;
+  margin: 0.125rem 0.25rem 0.125rem 0;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-block-end-width: 3px;
+  border-radius: 0.375rem;
+  background: var(--raised);
+  font: 400 1rem/1.5 var(--mono);
+  text-align: center;
+}
+
+/* Code, with the colors of the JSON */
+
+.sample {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-block-start: 4px solid var(--jsonbro-blue);
+  border-radius: 0.75rem;
+  background: var(--sunken);
+}
+
+.sample pre {
+  --astro-code-foreground: #dce6f5;
+  --astro-code-background: transparent;
+  --astro-code-token-constant: var(--json-number);
+  --astro-code-token-string: var(--json-string);
+  --astro-code-token-string-expression: var(--json-string);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-keyword: var(--json-word);
+  --astro-code-token-parameter: #dce6f5;
+  --astro-code-token-function: var(--jsonbro-sky);
+  --astro-code-token-punctuation: #a9bad4;
+
+  padding: clamp(1.25rem, 3vw, 2rem);
+  overflow-x: auto;
+  font: 400 clamp(0.875rem, 1.2vw, 1rem) / 1.7 var(--mono);
+}
+
+.sample code {
+  font: inherit;
+}
+
+.says {
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--line);
+  background: var(--raised);
+}
+
+.says h3 {
+  padding-inline: clamp(1.25rem, 3vw, 2rem);
+  color: var(--text-quiet);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.says pre {
+  padding-block-start: 0.75rem;
+}
+
+/* The way to the other projects */
+
+.others {
+  padding: calc(var(--space) / 2) var(--gutter) var(--space);
+}
+
+.others ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  border-block: 1px solid var(--edge);
+}
+
+.others a {
+  display: grid;
+  gap: 0.5rem;
+  block-size: 100%;
+  align-content: start;
+  padding: 2rem 1.5rem 2rem 0;
+  color: var(--jsonbro-white);
+  text-decoration: none;
+}
+
+.others img {
+  margin-block-end: 0.5rem;
+}
+
+.others strong {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.others span {
+  max-inline-size: 26em;
+  color: var(--text-quiet);
+}
+
+.others a:hover strong {
+  color: var(--jsonbro-sky);
+  text-decoration: underline 2px;
+}
+
+/* The projects page */
+
 .list {
-  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(4.5rem, 9vw, 8rem);
+  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) var(--space);
 }
 
 .list .entries {
@@ -710,6 +1254,7 @@ a:hover {
 }
 
 .list h2 {
+  margin-block-end: 0.5rem;
   font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   font-weight: 700;
   line-height: 1.1;
@@ -720,24 +1265,26 @@ a:hover {
   scroll-margin-block-start: 1.5rem;
 }
 
-.list .panel-text p {
-  margin-block-start: 0.75rem;
-}
+/* Commands */
 
-.panel .status {
-  color: var(--jsonbro-sky);
-  font-weight: 500;
-}
-
-.ways {
+.ways,
+.commands {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   align-content: center;
   justify-items: start;
+}
+
+.panel .ways {
   padding: clamp(1.25rem, 3vw, 2.5rem);
   border-block-start: 1px solid var(--line);
-  background: #0b1b35;
+  background: var(--sunken);
+}
+
+.part > .ways,
+.commands {
+  max-inline-size: 48rem;
 }
 
 .command {
@@ -750,9 +1297,14 @@ a:hover {
 
 .command-line {
   display: flex;
-  border: 1px solid #35517d;
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--jsonbro-ink);
+}
+
+.ways code,
+.command code {
+  font: 400 1rem/1.5 var(--mono);
 }
 
 .command code {
@@ -760,7 +1312,6 @@ a:hover {
   min-inline-size: 0;
   padding: 0.75rem 1rem;
   overflow-x: auto;
-  font: 400 1rem/1.5 var(--mono);
   white-space: nowrap;
 }
 
@@ -770,7 +1321,7 @@ a:hover {
   inline-size: 5.25rem;
   min-block-size: 2.75rem;
   border: 0;
-  border-inline-start: 1px solid #35517d;
+  border-inline-start: 1px solid var(--edge);
   border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0;
   background: transparent;
   color: var(--jsonbro-sky);
@@ -783,26 +1334,9 @@ a:hover {
   color: var(--jsonbro-white);
 }
 
-.soon-list .places {
+.panel > .places {
   align-content: center;
-  padding: 0 clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
-}
-
-@media (min-width: 64rem) {
-  .install,
-  .soon-list {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .ways {
-    border-block-start: 0;
-    border-inline-start: 1px solid var(--line);
-  }
-
-  .soon-list .places {
-    padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
-  }
+  padding: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 /* Footer */
@@ -856,6 +1390,10 @@ a:hover {
   min-block-size: 2.75rem;
   color: var(--jsonbro-white);
   text-decoration: none;
+}
+
+.footer code {
+  font: 400 1rem/1.5 var(--mono);
 }
 
 .footer li a:hover {

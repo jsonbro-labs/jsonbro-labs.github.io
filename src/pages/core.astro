@@ -1,0 +1,103 @@
+---
+// The engine. The samples were compiled and run against v0.1.0, and "says" is what they printed.
+import { Code } from "astro:components";
+import Others from "../components/Others.astro";
+import PageTop from "../components/PageTop.astro";
+import Part from "../components/Part.astro";
+import Playground from "../components/Playground.astro";
+import Ways from "../components/Ways.astro";
+import Base from "../layouts/Base.astro";
+
+const SAMPLES: { title: [string, string]; text: string; code: string; says: string }[] = [
+  {
+    title: ["Format", "it."],
+    text: "Broken text in, a document and its repairs out. Each repair has a kind, a message and a position. Print the result indented, or on one line.",
+    code: `let document = parse("{id: 42, paid: True}", &ParseOptions::default())?;
+for repair in document.repairs() {
+    let at = repair.position;
+    println!("{}:{} {}", at.line, at.column, repair.message.to_utf8()?);
+}
+
+let formatted = format(&document, &FormatOptions::default())?;
+println!("{}", formatted.text().to_utf8()?);`,
+    says: `1:2 Property name "id" was not quoted; quoted it.
+1:10 Property name "paid" was not quoted; quoted it.
+1:16 "True" is not JSON; read it as true.
+{
+  "id": 42,
+  "paid": true
+}`,
+  },
+  {
+    title: ["Picture", "it."],
+    text: "Every line is a node of a tree, with a type, a path and children. Folds remember what is open, and give you the same view as a graph. Where to draw it is up to you.",
+    code: `let document = parse(r#"{"users": [{"name": "Ada"}]}"#, &ParseOptions::default())?;
+let formatted = format(&document, &FormatOptions::default())?;
+let path = formatted.path_for_line(3)?;
+println!("{}", format_path(&path).to_utf8()?);
+
+let mut folds = Folds::new(&formatted, ClosingLines::Hide)?;
+folds.toggle(1)?; // close "users"
+let graph = folds.graph(Graph::DEFAULT_BUDGET)?;
+println!("{} nodes", graph.nodes.len());`,
+    says: `$.users[0].name
+2 nodes`,
+  },
+  {
+    title: ["Search", "it."],
+    text: "Plain text or a JavaScript regular expression, in keys, values or both. A pattern that would run forever stops with an error instead.",
+    code: `let document = parse(r#"{"city": "Rome", "home": "city centre"}"#, &ParseOptions::default())?;
+let formatted = format(&document, &FormatOptions::default())?;
+
+let keys = SearchOptions { scope: SearchScope::Keys, ..SearchOptions::default() };
+let found = formatted.search(&"city".into(), &keys)?;
+println!("{} match, on line {}", found.matches.len(), found.matches[0].line);`,
+    says: `1 match, on line 1`,
+  },
+  {
+    title: ["Compare", "it."],
+    text: "The differences in structure between two documents. Reordered keys are not changes. Apply all of them, or only the ones you want.",
+    code: `let read = |text| project_value(&parse(text, &ParseOptions::default())?);
+let old = read(r#"{"id": 1, "city": "Rome"}"#)?;
+let new = read(r#"{"city": "Milan", "id": 1}"#)?;
+
+let changes = compare(&old, &new, &DiffOptions::default())?;
+let merged = apply(&old, &changes)?;
+println!("{} change", changes.len());
+println!("{}", minify(&merged.to_document()?, 1_000)?.to_utf8()?);`,
+    says: `1 change
+{"id":1,"city":"Milan"}`,
+  },
+];
+---
+
+<Base
+  title="JSONBro core, the engine in Rust"
+  description="A Rust library that parses, repairs, formats, searches and compares JSON. It runs natively and as WebAssembly."
+  calm
+>
+  <PageTop
+    id="core"
+    title={["The engine, in", "Rust"]}
+    lead="An ordinary parser stops at the first wrong quote. That’s right for a server, and no help to a person with a broken file. This one repairs it and tells you how."
+  />
+
+  <Part
+    title={["You’re already", "running it."]}
+    text="No files, no network, no threads and no unsafe code, so it goes anywhere. Here it is in your browser, as WebAssembly."
+  >
+    <Playground />
+  </Part>
+
+  {SAMPLES.map(({ title, text, code, says }) => (
+    <Part {title} {text}>
+      <div class="sample">
+        <Code {code} lang="rust" theme="css-variables" />
+        <div class="says"><h3>It prints</h3><pre tabindex="0" role="region" aria-label={`What “${title.join(" ")}” prints`}>{says}</pre></div>
+      </div>
+    </Part>
+  ))}
+
+  <Part id="get" title={["Build on", "it."]}><Ways id="core" /></Part>
+  <Others id="core" />
+</Base>

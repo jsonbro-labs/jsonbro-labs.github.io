@@ -1,0 +1,33 @@
+---
+// How to get a project.
+import { MARKETPLACE, repo, type ProjectKey } from "../site";
+import Command from "./Command.astro";
+interface Props {
+  id: ProjectKey;
+}
+const { id } = Astro.props;
+---
+
+<div class="ways">
+  {id === "vscode" && (
+    <a class="button" href={MARKETPLACE}>Open the Marketplace</a>
+    <Command label="In VS Code, press Ctrl+P (⌘P on a Mac) and paste" code="ext install LucianDCrainic.jsonbro" />
+    <Command label="Or from a shell" code="code --install-extension LucianDCrainic.jsonbro" />
+    <p>No Marketplace on this machine? <a href={`${repo("vscode")}/releases/latest/download/jsonbro-latest.vsix`}>Download the latest VSIX</a>.</p>
+  )}
+  {id === "gui" && (
+    <p>There’s no ready-made download yet. To build it you need <a href="https://rustup.rs">Rust</a> 1.93 or newer, <a href="https://nodejs.org">Node.js</a> and <a href="https://pnpm.io">pnpm</a>, and on Linux also <a href="https://tauri.app/start/prerequisites/#linux">what Tauri needs</a>.</p>
+    <Command label="Get the code" code="git clone https://github.com/jsonbro-labs/gui && cd gui" />
+    <Command label="Build it" code="pnpm install && pnpm tauri build" />
+    <p>The app is then in <code>target/release/bundle</code>. So far it has only been used on macOS.</p>
+  )}
+  {id === "tui" && (
+    <p>There’s no ready-made download yet, so Cargo builds it for you. You need <a href="https://rustup.rs">Rust</a> 1.93 or newer.</p>
+    <Command label="Install it" code="cargo install --locked --git https://github.com/jsonbro-labs/tui" />
+    <Command label="Open something" code="jsonbro response.json" />
+  )}
+  {id === "core" && (
+    <Command label="Add it to your crate" code="cargo add --git https://github.com/jsonbro-labs/core --tag v0.1.0 jsonbro-core" />
+    <p>Until 1.0, a new middle number may need changes in your code. <a href={`${repo("core")}/blob/v0.1.0/CHANGELOG.md`}>See what’s in 0.1.0</a>.</p>
+  )}
+</div>

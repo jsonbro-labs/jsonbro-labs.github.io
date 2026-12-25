@@ -1,0 +1,43 @@
+---
+// One picture at a time, chosen by app and view. All have the same size, so nothing moves.
+import Shot from "./Shot.astro";
+interface Props {
+  /** Makes the names of the choices unique on the page. */
+  id: string;
+  choices: { label: string; options: { value: string; name: string; icon?: ImageMetadata }[] }[];
+  /** By the chosen values, joined with "-". */
+  shots: Record<string, { src: ImageMetadata; alt: string }>;
+}
+const { id, choices, shots } = Astro.props;
+const first = choices.map(({ options }) => options[0].value).join("-");
+---
+
+<div class="viewer" data-viewer>
+  <div class="viewer-choices">
+    {choices.map(({ label, options }, group) => (
+      <fieldset>
+        <legend class="visually-hidden">{label}</legend>
+        {options.map(({ value, name, icon }, at) => (
+          <label class="pick">
+            <input type="radio" name={`${id}-${group}`} value={value} checked={at === 0} />
+            {icon && <img src={icon.src} width="20" height="20" alt="" />}
+            {name}
+          </label>
+        ))}
+      </fieldset>
+    ))}
+  </div>
+  {Object.entries(shots).map(([key, shot]) => <div data-shot={key} hidden={key !== first}><Shot {...shot} /></div>)}
+</div>
+
+<script>
+  for (const viewer of document.querySelectorAll<HTMLElement>("[data-viewer]")) {
+    const show = () => {
+      const chosen = [...viewer.querySelectorAll<HTMLInputElement>("input:checked")].map(({ value }) => value).join("-");
+      for (const shot of viewer.querySelectorAll<HTMLElement>("[data-shot]")) shot.hidden = shot.dataset.shot !== chosen;
+    };
+    viewer.addEventListener("change", show);
+    // The browser can bring back an earlier choice after a reload.
+    show();
+  }
+</script>

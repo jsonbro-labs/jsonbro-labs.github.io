@@ -1,0 +1,18 @@
+---
+// A part of a page: a heading and a few words, and under them what they are about.
+interface Props {
+  id?: string;
+  /** The heading: how it starts, and the end, in the brand's light blue. */
+  title: [string, string];
+  text?: string;
+}
+const { id, title: [start, end], text } = Astro.props;
+---
+
+<section class="part" {id}>
+  <div class="part-text">
+    <h2 class="heading">{start} <em>{end}</em></h2>
+    {text && <p class="intro">{text}</p>}
+  </div>
+  <slot />
+</section>

@@ -1,0 +1,52 @@
+---
+// The pages of the three apps: /vscode/, /gui/ and /tui/.
+import Command from "../components/Command.astro";
+import Others from "../components/Others.astro";
+import PageTop from "../components/PageTop.astro";
+import Part from "../components/Part.astro";
+import Shot from "../components/Shot.astro";
+import Viewer from "../components/Viewer.astro";
+import Ways from "../components/Ways.astro";
+import { APPS } from "../apps";
+import Base from "../layouts/Base.astro";
+import { SHOTS } from "../shots";
+import { PROJECTS } from "../site";
+
+export const getStaticPaths = () => (Object.keys(APPS) as (keyof typeof APPS)[]).map((app) => ({ params: { app }, props: { app } }));
+const { app } = Astro.props;
+const { title, description, lead, format, picture, compare, more, keys } = APPS[app];
+const { format: formatShot, tree, graph, diff } = SHOTS[app];
+const pictures = [{ label: "Draw it as", options: [{ value: "tree", name: "Tree" }, { value: "graph", name: "Graph" }] }];
+---
+
+<Base title={`JSONBro for ${app === "vscode" ? "VS Code" : `the ${PROJECTS[app].name.toLowerCase()}`}`} {description} calm>
+  <PageTop id={app} {title} {lead} />
+
+  <Part title={["Format", "it."]} text={format}><Shot {...formatShot} first /></Part>
+  <Part title={["Picture", "it."]} text={picture}><Viewer id="picture" choices={pictures} shots={{ tree, graph }} /></Part>
+  <Part title={["Compare", "it."]} text={compare}><Shot {...diff} /></Part>
+
+  {more.map(({ title, text, shot, commands }) => (
+    <Part {title} {text}>
+      {shot && <Shot {...shot} />}
+      {commands && <div class="commands">{commands.map((command) => <Command {...command} />)}</div>}
+    </Part>
+  ))}
+
+  <Part title={["Hands on the", "keyboard."]} text={keys.note}>
+    <table class="keys">
+      <thead><tr><th scope="col">To</th>{keys.columns.map((name) => <th scope="col">{name}</th>)}</tr></thead>
+      <tbody>
+        {keys.rows.map(([what, ...each]) => (
+          <tr>
+            <th scope="row">{what}</th>
+            {each.map((press) => <td>{press.split(" ").map((key) => key === "|" || key === "then" ? <span>{key === "|" ? "/" : key}</span> : <kbd>{key}</kbd>)}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </Part>
+
+  <Part id="get" title={["Get", "it."]}><Ways id={app} /></Part>
+  <Others id={app} />
+</Base>

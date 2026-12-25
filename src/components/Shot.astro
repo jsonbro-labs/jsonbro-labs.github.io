@@ -1,0 +1,26 @@
+---
+// A picture of an app, which opens in full size. On a phone it also scrolls sideways, since it
+// can't be read that small.
+import { Image } from "astro:assets";
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** For the one at the top of a page. */
+  first?: boolean;
+  /** Several windows in one picture, so without a frame. */
+  bare?: boolean;
+}
+const { src, alt, first, bare } = Astro.props;
+---
+
+<div class:list={["shot", { bare }]}>
+  <a href={src.src}><Image
+    {src}
+    {alt}
+    widths={[720, 1080, 1440, 2028]}
+    sizes="(min-width: 94rem) 84rem, (min-width: 48rem) 90vw, 44rem"
+    quality={82}
+    loading={first ? "eager" : "lazy"}
+    fetchpriority={first ? "high" : "auto"}
+  /></a>
+</div>

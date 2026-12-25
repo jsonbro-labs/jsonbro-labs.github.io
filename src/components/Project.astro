@@ -1,28 +1,28 @@
 ---
 // One entry of the JSON document on the home page.
-import { PROJECTS, type ProjectKey } from "../site";
+import { PROJECTS, repo, type ProjectKey } from "../site";
+import Facts from "./Facts.astro";
 interface Props {
   id: ProjectKey;
-  /** Puts what it shows under the text, over the whole width. */
-  wide?: boolean;
 }
-const { id, wide } = Astro.props;
-const { name, icon, repo } = PROJECTS[id];
-const filled = Astro.slots.has("show");
+const { id } = Astro.props;
+const { name, icon, status, about, facts } = PROJECTS[id];
 ---
 
 <section class="entry">
-  <h3 aria-label={name}>"{id}"<span>{filled ? ": {" : ": {},"}</span></h3>
-  <div class:list={["panel", { wide, filled }]}>
+  <h3 aria-label={name}>"{id}"<span>: {"{"}</span></h3>
+  <div class="panel split">
     <div class="panel-text">
       <img class="icon" src={icon.src} width="40" height="40" alt="" />
-      <slot />
+      <p class="status">{status}</p>
+      <p>{about}</p>
       <div class="actions">
-        {filled && <a class="button" href={`/projects/#${id}`} aria-label={`Get it: ${name}`}>Get it</a>}
-        <a href={repo}>{name} repository</a>
+        <a class="button" href={`/${id}/`} aria-label={`See it: ${name}`}>See it</a>
+        <a href={`/projects/#${id}`} aria-label={`Get it: ${name}`}>Get it</a>
+        <a href={repo(id)} aria-label={`Code: ${name}`}>Code</a>
       </div>
     </div>
-    {filled && <div class="panel-show"><slot name="show" /></div>}
+    <Facts {facts} />
   </div>
-  {filled && <div class="close" aria-hidden="true">{"},"}</div>}
+  <div class="close" aria-hidden="true">{"},"}</div>
 </section>

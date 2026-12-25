@@ -1,0 +1,22 @@
+---
+// Where to go from a project's page: the other ones.
+import { KEYS, PROJECTS, type ProjectKey } from "../site";
+interface Props {
+  id: ProjectKey;
+}
+const others = KEYS.filter((key) => key !== Astro.props.id);
+---
+
+<nav class="others" aria-label="Other projects">
+  <ul>
+    {others.map((key) => (
+      <li>
+        <a href={`/${key}/`}>
+          <img src={PROJECTS[key].icon.src} width="32" height="32" alt="" />
+          <strong>{PROJECTS[key].name}</strong>
+          <span>{PROJECTS[key].about}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

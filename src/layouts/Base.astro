@@ -43,5 +43,22 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <Header />
     <main id="content"><slot /></main>
     <Footer />
+    <div class="visually-hidden" role="status" data-copy-status></div>
   </body>
 </html>
+
+<script>
+  // Every "Copy" button. The text is in its attribute.
+  const status = document.querySelector("[data-copy-status]")!;
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      const copied = await navigator.clipboard.writeText(button.dataset.copy!).then(() => true, () => false);
+      button.textContent = copied ? "Copied" : "Failed";
+      status.textContent = copied ? "Copied" : "Couldn’t copy. Select the text instead.";
+      setTimeout(() => {
+        button.textContent = "Copy";
+        status.textContent = "";
+      }, 2000);
+    });
+  }
+</script>
